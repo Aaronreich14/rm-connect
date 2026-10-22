@@ -1,0 +1,27 @@
+import {
+  BarChart3, Building2, CalendarDays, CalendarX, ClipboardCheck, Clock, FolderLock, KeyRound,
+  LayoutDashboard, Network, Package, ScrollText, ShieldCheck, UserCog, Users, type LucideIcon,
+} from "lucide-react";
+
+const ICONS: Record<string, LucideIcon> = {
+  "bar-chart-3": BarChart3,
+  "building-2": Building2,
+  "calendar-days": CalendarDays,
+  "calendar-x": CalendarX,
+  "clipboard-check": ClipboardCheck,
+  clock: Clock,
+  "folder-lock": FolderLock,
+  "key-round": KeyRound,
+  "layout-dashboard": LayoutDashboard,
+  network: Network,
+  package: Package,
+  "scroll-text": ScrollText,
+  "shield-check": ShieldCheck,
+  "user-cog": UserCog,
+  users: Users,
+};
+
+export function NavIcon({ name, className = "size-4" }: { name: string; className?: string }) {
+  const Icon = ICONS[name] ?? LayoutDashboard;
+  return <Icon className={className} aria-hidden />;
+}
