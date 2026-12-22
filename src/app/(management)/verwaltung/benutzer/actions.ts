@@ -1,12 +1,11 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { describeDbError } from "@/lib/db-errors";
-import { env } from "@/lib/env";
 import { back } from "@/lib/flash";
+import { inviteAccount } from "@/lib/invite";
 import { requestMeta } from "@/lib/request-meta";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -22,74 +21,14 @@ const inviteSchema = z.object({
   roleId: uuid,
 });
 
-/**
- * Lädt einen Mitarbeiter ein. Ablauf:
- * 1. Rechte im Namen des angemeldeten Nutzers prüfen (Datenbankfunktion).
- * 2. Supabase-Auth-Konto per Einladung anlegen (Dienstkonto, nur dafür).
- * 3. Rollenzuordnung im Namen des Nutzers speichern, damit RLS erneut prüft.
- * Schlägt ein Schritt fehl, werden die vorherigen zurückgenommen.
- */
+/** Lädt eine neue Person ein (Ablauf und Rücknahme siehe lib/invite.ts). */
 export async function inviteUser(formData: FormData) {
   const actor = await getCurrentUser();
   const parsed = inviteSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) back(PATH, "fehler", parsed.error.issues[0]?.message ?? "Ungültige Eingabe.");
   const input = parsed.data;
-
-  const supabase = await createClient();
-  const { data: allowed } = await supabase
-    .schema("iam")
-    .rpc("can_assign_role", { p_role: input.roleId, p_unit: input.unitId, p_user: randomUUID() });
-  if (!allowed) back(PATH, "fehler", "Du darfst diese Rolle in diesem Bereich nicht vergeben.");
-
-  const admin = createAdminClient();
-  const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(input.email, {
-    redirectTo: `${env.siteUrl}/auth/callback?weiter=/passwort-neu`,
-  });
-  if (inviteError || !invited.user) {
-    back(PATH, "fehler", inviteError?.code === "email_exists" ? "Für diese E-Mail-Adresse besteht bereits ein Konto." : "Die Einladung konnte nicht versendet werden.");
-  }
-  const userId = invited.user.id;
-
-  const { data: person, error: personError } = await admin
-    .schema("core")
-    .from("person")
-    .insert({ first_name: input.firstName, last_name: input.lastName, business_email: input.email, created_by: actor.id })
-    .select("id")
-    .single();
-  if (personError || !person) {
-    await admin.auth.admin.deleteUser(userId);
-    back(PATH, "fehler", describeDbError(personError));
-  }
-
-  const { error: accountError } = await admin
-    .schema("core")
-    .from("user_account")
-    .insert({ id: userId, person_id: person.id, kind: "internal", status: "invited", created_by: actor.id });
-  if (accountError) {
-    await admin.schema("core").from("person").delete().eq("id", person.id);
-    await admin.auth.admin.deleteUser(userId);
-    back(PATH, "fehler", describeDbError(accountError));
-  }
-
-  const { error: assignError } = await supabase
-    .schema("iam")
-    .from("role_assignment")
-    .insert({ user_id: userId, role_id: input.roleId, business_unit_id: input.unitId });
-  if (assignError) {
-    await admin.schema("core").from("user_account").delete().eq("id", userId);
-    await admin.schema("core").from("person").delete().eq("id", person.id);
-    await admin.auth.admin.deleteUser(userId);
-    back(PATH, "fehler", describeDbError(assignError));
-  }
-
-  const meta = await requestMeta();
-  await supabase.schema("audit").rpc("log_security_event", {
-    p_event: "user_invited",
-    p_detail: { target_user: userId, role_id: input.roleId, business_unit_id: input.unitId },
-    p_ip: meta.ip,
-    p_user_agent: meta.userAgent,
-  });
-
+  const result = await inviteAccount(actor.id, input);
+  if (!result.ok) back(PATH, "fehler", result.error);
   revalidatePath(PATH);
   back(PATH, "ok", `${input.firstName} ${input.lastName} wurde eingeladen.`);
 }

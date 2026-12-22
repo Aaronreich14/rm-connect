@@ -21,7 +21,7 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Personal",
     items: [
-      { href: "/in-vorbereitung/mitarbeiter", label: "Mitarbeiter", icon: "users", module: "hr.employee", action: "view", planned: "Phase 3" },
+      { href: "/personal", label: "Mitarbeiter", icon: "users", module: "hr.employee", action: "view" },
       { href: "/in-vorbereitung/personalakte", label: "Personalakte", icon: "folder-lock", module: "hr.file", action: "view", planned: "Phase 3" },
       { href: "/in-vorbereitung/abwesenheiten", label: "Urlaub und Krankmeldung", icon: "calendar-x", module: "absence", action: "view", planned: "Phase 3" },
     ],
@@ -62,7 +62,6 @@ export const NAVIGATION: NavGroup[] = [
 ];
 
 export const PLANNED_PAGES: Record<string, { title: string; phase: string; text: string }> = {
-  mitarbeiter: { title: "Mitarbeiter", phase: "Phase 3", text: "Mitarbeiterstammdaten, On- und Offboarding." },
   personalakte: { title: "Personalakte", phase: "Phase 3", text: "Digitale Personalakte mit getrennten Zugriffsrechten für vertrauliche Dokumente." },
   abwesenheiten: { title: "Urlaub und Krankmeldung", phase: "Phase 3", text: "Urlaubsanträge, Genehmigungen, Krankmeldungen ohne Diagnose, Vertretungen." },
   zeiterfassung: { title: "Zeiterfassung", phase: "Phase 3", text: "GPS-Stempeln nur beim Kommen und Gehen, Pausen, Fahrten, Zeitkonto, Korrekturen." },

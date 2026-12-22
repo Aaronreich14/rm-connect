@@ -6,11 +6,11 @@ Kfz Gutachten Zentrum, mit Managementportal, Mitarbeiter-App (PWA) und Kundenpor
 
 Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phase 1: Konzeption“.
 
-## Stand: Phase 2 (Grundsystem)
+## Stand: Phase 2 (Grundsystem) und Phase 3a (Mitarbeiterstamm)
 
 | Bereich | Status |
 | --- | --- |
-| Datenbank: Kern, Rollen und Rechte, Audit, RLS | Implementiert, getestet (102 SQL-Prüfungen insgesamt) |
+| Datenbank: Kern, Rollen und Rechte, Audit, RLS | Implementiert, getestet (137 SQL-Prüfungen insgesamt) |
 | MFA-Pflicht für privilegierte Rollen (in der Datenbank erzwungen) | Implementiert, getestet |
 | Anmeldung, Passwort zurücksetzen, Einladung, TOTP-Einrichtung | Implementiert, getestet (E2E) |
 | Grundlayout Managementportal, Hell/Dunkel, Original-Logos | Implementiert |
@@ -24,6 +24,10 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 | Globale Suche (Benutzer, Mitarbeiter, Dokumente, Bereiche, Seiten; nur Erlaubtes) | Implementiert, getestet |
 | Mitarbeiter-App: Grundlayout, installierbar (PWA), untere Navigation | Implementiert, getestet |
 | Kundenportal: Grundlayout im Logo des Geschäftsbereichs | Implementiert, getestet |
+| Mitarbeiterstamm: Liste, Anlegen, Stammdaten bearbeiten (`/personal`) | Implementiert, getestet |
+| Privatdaten (vertraulich, IBAN/Steuer-ID geprüft, im Protokoll maskiert) | Implementiert, getestet |
+| Arbeitszeitmodelle mit Gültigkeit ab (Wochen- und Tagesstunden, Urlaubstage) | Implementiert, getestet |
+| Ein- und Austritts-Checklisten, App-Zugang aus der Personalakte einladen | Implementiert, getestet |
 
 Module, die noch nicht gebaut sind, erscheinen in der Navigation mit ihrer Phase
 und führen auf eine Seite, die das ausdrücklich sagt.
@@ -82,7 +86,7 @@ gibt die Werte für `.env.local` aus; Dateien liegen dann mit
 npm test                          # Unit-Tests (Rechte, Weiterleitungen, Logo-Prüfsummen)
 PGUSER=postgres npm run test:db   # Migrationen + 102 Berechtigungsprüfungen in frischer DB
 npm run typecheck && npm run lint && npm run build
-npx playwright test               # 12 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
+npx playwright test               # 18 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
 ```
 
 `supabase/sql-tests/` prüft u. a.: Bereichstrennung, Team- und Eigenreichweite,
