@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bell, CalendarDays, ChevronRight, LayoutDashboard } from "lucide-react";
+import { Bell, CalendarDays, ChevronRight, LayoutDashboard, Palmtree } from "lucide-react";
 import { DocumentCards } from "@/components/documents/DocumentCards";
 import { StampCard } from "@/components/time/StampCard";
 import { Badge, PlannedBadge } from "@/components/ui/Badge";
@@ -51,6 +51,14 @@ async function Start() {
         />
         <StampCard key={`${time.state}-${time.since}`} {...time} />
       </Card>
+
+      {time.enabled ? (
+        <Link href="/app/abwesenheit" className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-text hover:bg-raised">
+          <Palmtree className="size-5 text-primary" aria-hidden />
+          <span className="flex-1">Urlaub beantragen oder krank melden</span>
+          <ChevronRight className="size-4 text-muted" aria-hidden />
+        </Link>
+      ) : null}
 
       <Card>
         <CardHeader title="Mein Dienst heute" action={<PlannedBadge />} />
