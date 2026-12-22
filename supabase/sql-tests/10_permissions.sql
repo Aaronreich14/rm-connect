@@ -155,7 +155,7 @@ select tests.throws($$select hr.create_employee('Fremd', 'Person', 'P-101', test
                     'Personalreferent GD kann keinen Mitarbeiter in BS anlegen');
 with u as (update hr.employee set status = 'inactive' where personnel_number = 'P-007' returning 1)
 select tests.ok((select count(*) from u) = 0, 'Personalreferent GD kann BS-Mitarbeiter nicht ändern');
-with u as (update hr.employee set status = 'onboarding' where personnel_number = 'P-100' returning 1)
+with u as (update hr.employee set status = 'active' where personnel_number = 'P-100' returning 1)
 select tests.ok((select count(*) from u) = 1, 'Personalreferent GD kann GD-Mitarbeiter ändern');
 reset role;
 
