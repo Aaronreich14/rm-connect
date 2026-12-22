@@ -42,6 +42,9 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 | Lohnexport je Bereich und Monat: Monatsübersicht und Bewegungsdaten nach Lohnarten (CSV, DATEV-Import), protokolliert | Implementiert, getestet |
 | Kunden mit Ansprechpartnern, Objekte (Objektakte, Hygienestufe, Zugang), Räume, Objektpersonal mit Einweisung | Implementiert, getestet |
 | Reichweite „zugeordnet“: Objektleitung und Objektpersonal; Kunden sehen nur eigene Objekte, kein Personal | Implementiert, getestet |
+| Leistungsverzeichnis je Objekt und Raum (Katalog, täglich/wöchentlich/14-täglich/monatlich, Wochentage, Minuten) | Implementiert, getestet |
+| Digitale Reinigungsnachweise in der App (erledigt, teilweise, nicht möglich mit Begründung; heute und gestern) | Implementiert, getestet |
+| Monatsauswertung mit Erfüllungsgrad und PDF-Leistungsnachweis (Original-Logo unverändert eingebettet), protokolliert | Implementiert, getestet |
 
 Module, die noch nicht gebaut sind, erscheinen in der Navigation mit ihrer Phase
 und führen auf eine Seite, die das ausdrücklich sagt.
@@ -75,7 +78,7 @@ public/brand/original/     Original-Logos, byte-genau (Prüfsummentest)
 
 Beim gehosteten Supabase müssen unter *Project Settings › API › Exposed schemas*
 dieselben Schemas freigegeben sein wie in `supabase/config.toml` (`core, iam, hr,
-audit, doc, notify, tm, ab, pl, crm`), sonst antwortet die API für diese Tabellen mit Fehlern.
+audit, doc, notify, tm, ab, pl, crm, fm`), sonst antwortet die API für diese Tabellen mit Fehlern.
 
 ## Entwicklung
 
@@ -100,7 +103,7 @@ gibt die Werte für `.env.local` aus; Dateien liegen dann mit
 npm test                          # Unit-Tests (Rechte, Weiterleitungen, Logo-Prüfsummen)
 PGUSER=postgres npm run test:db   # Migrationen + 102 Berechtigungsprüfungen in frischer DB
 npm run typecheck && npm run lint && npm run build
-npx playwright test               # 36 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
+npx playwright test               # 39 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
 ```
 
 `supabase/sql-tests/` prüft u. a.: Bereichstrennung, Team- und Eigenreichweite,
