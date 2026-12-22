@@ -82,6 +82,7 @@ export function MonthDays({
                       <span className={cn("w-28", e.cancelled_at && "text-muted line-through")}>{STAMP_KINDS[e.kind]}</span>
                       <span className={cn("tabular", e.cancelled_at && "text-muted line-through")}>{timeFormat.format(new Date(e.occurred_at))}</span>
                       {e.source === "correction" ? <Badge tone="info">Korrektur</Badge> : null}
+                      {e.source === "offline" ? <Badge tone="neutral">offline</Badge> : null}
                       {e.latitude !== null ? <Badge>mit Standort</Badge> : null}
                       {e.cancelled_at ? <Badge>storniert</Badge> : null}
                       {canRequest && !e.cancelled_at ? (

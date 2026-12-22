@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 export type DocumentRow = {
   id: string;
   business_unit_id: string;
+  module_key: string;
   category: string;
   title: string;
   description: string | null;
@@ -17,18 +18,20 @@ export type DocumentRow = {
 };
 
 /** Dokumente, die der Nutzer sehen darf (RLS), optional gefiltert. */
-export async function listDocuments(opts: { unitId?: string | null; search?: string; archived?: boolean; limit?: number } = {}) {
+export async function listDocuments(opts: { unitId?: string | null; search?: string; archived?: boolean; limit?: number; module?: string; ownerId?: string } = {}) {
   const supabase = await createClient();
   let query = supabase
     .schema("doc")
     .from("document")
     .select(
-      "id, business_unit_id, category, title, description, confidential, status, current_version, owner_employee_id, created_at, version, versions:document_version(version_no, file_name, mime_type, size_bytes, created_at)",
+      "id, business_unit_id, module_key, category, title, description, confidential, status, current_version, owner_employee_id, created_at, version, versions:document_version(version_no, file_name, mime_type, size_bytes, created_at)",
     )
     .eq("status", opts.archived ? "archived" : "active")
     .order("created_at", { ascending: false })
     .limit(opts.limit ?? 200);
   if (opts.unitId) query = query.eq("business_unit_id", opts.unitId);
+  if (opts.module) query = query.eq("module_key", opts.module);
+  if (opts.ownerId) query = query.eq("owner_employee_id", opts.ownerId);
   const term = opts.search?.trim();
   if (term) query = query.ilike("title", `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
   const { data, error } = await query;

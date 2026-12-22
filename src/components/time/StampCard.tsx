@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { Clock, Coffee, LogIn, LogOut, MapPin } from "lucide-react";
-import { stamp } from "@/app/actions/time";
+import { Clock, Coffee, CloudOff, LogIn, LogOut, MapPin } from "lucide-react";
+import { stamp, syncOfflineStamps } from "@/app/actions/time";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
+import { dequeue, enqueue, newClientId, queued, remember, stateAfter, type QueuedStamp } from "@/lib/offline-queue";
 import type { StampKind, WorkState } from "@/lib/time";
 
 type Props = {
@@ -16,6 +17,8 @@ type Props = {
   forgotten: string | null;
   workedTodayMinutes: number;
   enabled: boolean;
+  /** Konto, dem wartende Offline-Stempelungen gehören */
+  owner: string;
 };
 
 const timeFormat = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
@@ -35,13 +38,55 @@ function hhmm(minutes: number) {
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")} h`;
 }
 
-export function StampCard({ state, since, forgotten, workedTodayMinutes, enabled }: Props) {
+export function StampCard({ state: serverState, since, forgotten, workedTodayMinutes, enabled, owner }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [renderedAt] = useState(() => Date.now());
   const [now, setNow] = useState(renderedAt);
+  const [pendingItems, setPendingItems] = useState<QueuedStamp[]>([]);
+  const state = stateAfter(serverState, pendingItems);
+
+  // Wartende Offline-Stempelungen übertragen, sobald wieder Verbindung besteht.
+  useEffect(() => {
+    if (!enabled) return;
+    remember(owner, serverState);
+    let busy = false;
+    async function flush() {
+      const items = queued(owner);
+      setPendingItems(items);
+      if (busy || items.length === 0 || !navigator.onLine) return;
+      busy = true;
+      try {
+        const result = await syncOfflineStamps(items);
+        if (!result.ok) {
+          setError(result.error);
+          return;
+        }
+        dequeue(owner, result.results.map((r) => r.clientId));
+        setPendingItems(queued(owner));
+        const failed = result.results.filter((r) => !r.ok);
+        const done = result.results.length - failed.length;
+        if (failed.length > 0) {
+          setError(`${failed.length} Offline-Stempelung(en) nicht übernommen: ${[...new Set(failed.map((f) => f.error))].join(" ")}`);
+        }
+        if (done > 0) setNotice(`${done} Stempelung(en) ohne Verbindung wurden nachträglich übertragen.`);
+        router.refresh();
+      } catch {
+        // weiterhin keine Verbindung: später erneut versuchen
+      } finally {
+        busy = false;
+      }
+    }
+    void flush();
+    window.addEventListener("online", flush);
+    const retry = setInterval(flush, 30_000);
+    return () => {
+      window.removeEventListener("online", flush);
+      clearInterval(retry);
+    };
+  }, [enabled, owner, serverState, router]);
 
   // Laufende Arbeitszeit sichtbar mitzählen
   useEffect(() => {
@@ -59,12 +104,32 @@ export function StampCard({ state, since, forgotten, workedTodayMinutes, enabled
     start(async () => {
       let pos: GeolocationPosition | null = null;
       if (kind === "in" || kind === "out") pos = await locate();
-      const result = await stamp({
-        kind,
+      const location = {
         latitude: pos?.coords.latitude ?? null,
         longitude: pos?.coords.longitude ?? null,
         accuracy: pos?.coords.accuracy ?? null,
-      });
+      };
+      const offline = () => {
+        // Ohne Verbindung (oder mit wartenden Einträgen, damit die Reihenfolge stimmt) merken.
+        const ok = enqueue(owner, { clientId: newClientId(), kind, at: new Date().toISOString(), ...location });
+        if (!ok) {
+          setError("Ohne Verbindung kann gerade nicht gestempelt werden (Speicher nicht verfügbar).");
+          return;
+        }
+        setPendingItems(queued(owner));
+        setNotice("Keine Verbindung: Die Stempelung ist mit der Uhrzeit dieses Geräts gespeichert und wird automatisch übertragen.");
+      };
+      if (!navigator.onLine || queued(owner).length > 0) {
+        offline();
+        return;
+      }
+      let result: Awaited<ReturnType<typeof stamp>>;
+      try {
+        result = await stamp({ kind, ...location });
+      } catch {
+        offline();
+        return;
+      }
       if (!result.ok) {
         setError(result.error);
         return;
@@ -74,9 +139,10 @@ export function StampCard({ state, since, forgotten, workedTodayMinutes, enabled
     });
   }
 
+  const sinceShown = pendingItems.length > 0 ? pendingItems[pendingItems.length - 1].at : since;
   const status =
-    state === "in" ? `Bei der Arbeit seit ${since ? timeFormat.format(new Date(since)) : "–"}`
-    : state === "break" ? `In Pause seit ${since ? timeFormat.format(new Date(since)) : "–"}`
+    state === "in" ? `Bei der Arbeit seit ${sinceShown ? timeFormat.format(new Date(sinceShown)) : "–"}`
+    : state === "break" ? `In Pause seit ${sinceShown ? timeFormat.format(new Date(sinceShown)) : "–"}`
     : "Nicht eingestempelt";
 
   return (
@@ -93,6 +159,12 @@ export function StampCard({ state, since, forgotten, workedTodayMinutes, enabled
           Beim Arbeitsblock vom {new Intl.DateTimeFormat("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" }).format(new Date(forgotten))} fehlt
           das Gehen. Bitte unter <Link href="/app/zeit" className="font-medium underline">Meine Zeiten</Link> nachtragen.
         </Alert>
+      ) : null}
+      {pendingItems.length > 0 ? (
+        <p className="flex items-center gap-2 rounded-lg bg-raised px-3 py-2 text-sm text-text" role="status">
+          <CloudOff className="size-4 shrink-0 text-warning" aria-hidden />
+          {pendingItems.length === 1 ? "1 Stempelung wartet" : `${pendingItems.length} Stempelungen warten`} auf Verbindung.
+        </p>
       ) : null}
       {error ? <Alert tone="danger">{error}</Alert> : null}
       {notice ? <Alert tone="info">{notice}</Alert> : null}

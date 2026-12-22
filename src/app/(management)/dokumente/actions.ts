@@ -1,13 +1,14 @@
 "use server";
 
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { describeDbError } from "@/lib/db-errors";
-import { checkFile, DOCUMENT_CATEGORIES } from "@/lib/documents";
+import { GENERAL_CATEGORIES } from "@/lib/documents";
 import { back } from "@/lib/flash";
 import { fileStorage } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
+import { readUpload } from "@/lib/upload";
 
 const PAGE = "/dokumente";
 
@@ -15,18 +16,9 @@ const uploadSchema = z.object({
   unitId: z.uuid({ error: "Bitte einen Geschäftsbereich wählen." }),
   title: z.string().trim().min(1, "Bitte einen Titel angeben.").max(200),
   description: z.string().trim().max(2000).optional().default(""),
-  category: z.enum(Object.keys(DOCUMENT_CATEGORIES) as [string, ...string[]]),
+  category: z.enum(GENERAL_CATEGORIES),
   confidential: z.literal("on").optional(),
 });
-
-async function readUpload(file: FormDataEntryValue | null) {
-  if (!(file instanceof File) || file.size === 0) return { error: "Bitte eine Datei auswählen." } as const;
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const check = checkFile(file.name, bytes.byteLength, bytes.subarray(0, 8));
-  if (!check.ok) return { error: check.error } as const;
-  const sha256 = createHash("sha256").update(bytes).digest("hex");
-  return { bytes, sha256, mime: check.mime, fileName: check.fileName } as const;
-}
 
 export async function uploadDocument(formData: FormData) {
   await getCurrentUser();

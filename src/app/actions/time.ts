@@ -38,6 +38,50 @@ export async function stamp(input: z.input<typeof stampSchema>): Promise<{ ok: t
   return { ok: true };
 }
 
+const offlineSchema = z
+  .array(
+    z.object({
+      clientId: z.uuid(),
+      kind: z.enum(["in", "break_start", "break_end", "out"]),
+      at: z.iso.datetime({ offset: true }),
+      latitude: z.number().min(-90).max(90).nullable(),
+      longitude: z.number().min(-180).max(180).nullable(),
+      accuracy: z.number().min(0).max(100000).nullable(),
+    }),
+  )
+  .min(1)
+  .max(50);
+
+export type OfflineResult = { clientId: string; ok: boolean; error?: string };
+
+/**
+ * Überträgt Stempelungen, die die App ohne Verbindung gespeichert hat, in der
+ * Reihenfolge ihrer Uhrzeit. Die Datenbank prüft Zeitfenster und Reihenfolge
+ * und kennzeichnet sie als "offline". Abgelehnte Einträge meldet die App.
+ */
+export async function syncOfflineStamps(input: unknown): Promise<{ ok: true; results: OfflineResult[] } | { ok: false; error: string }> {
+  await getCurrentUser();
+  const parsed = offlineSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "Ungültige Offline-Daten." };
+  const supabase = await createClient();
+  const results: OfflineResult[] = [];
+  const items = [...parsed.data].sort((a, b) => a.at.localeCompare(b.at));
+  for (const i of items) {
+    const withLocation = (i.kind === "in" || i.kind === "out") && i.latitude !== null && i.longitude !== null;
+    const { error } = await supabase.schema("tm").rpc("stamp_offline", {
+      p_kind: i.kind,
+      p_at: i.at,
+      p_client_id: i.clientId,
+      p_latitude: withLocation ? i.latitude : null,
+      p_longitude: withLocation ? i.longitude : null,
+      p_accuracy: withLocation && i.accuracy !== null ? Math.round(i.accuracy) : null,
+    });
+    results.push(error ? { clientId: i.clientId, ok: false, error: error.code === "P0001" ? error.message : describeDbError(error) } : { clientId: i.clientId, ok: true });
+  }
+  revalidatePath("/app", "layout");
+  return { ok: true, results };
+}
+
 const correctionSchema = z.object({
   employeeId: z.uuid(),
   action: z.enum(["add", "change", "cancel"]),

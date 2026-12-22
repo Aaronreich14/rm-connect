@@ -6,7 +6,7 @@ import { listDocuments } from "@/lib/document-data";
 export const metadata: Metadata = { title: "Dokumente" };
 
 async function List() {
-  const documents = await listDocuments({ limit: 100 });
+  const documents = await listDocuments({ limit: 100, module: "doc" });
   return (
     <DocumentCards
       documents={documents}

@@ -22,7 +22,7 @@ export const NAVIGATION: NavGroup[] = [
     label: "Personal",
     items: [
       { href: "/personal", label: "Mitarbeiter", icon: "users", module: "hr.employee", action: "view" },
-      { href: "/in-vorbereitung/personalakte", label: "Personalakte", icon: "folder-lock", module: "hr.file", action: "view", planned: "Phase 3" },
+      { href: "/personalakte", label: "Personalakte", icon: "folder-lock", module: "hr.file", action: "view" },
       { href: "/abwesenheiten", label: "Urlaub und Krankmeldung", icon: "calendar-x", module: "absence", action: "view" },
     ],
   },
@@ -35,6 +35,7 @@ export const NAVIGATION: NavGroup[] = [
     items: [
       { href: "/zeiterfassung", label: "Zeiterfassung", icon: "clock", module: "time", action: "view" },
       { href: "/dienstplan", label: "Dienstplan", icon: "calendar-days", module: "plan", action: "view" },
+      { href: "/lohnexport", label: "Lohnexport", icon: "file-spreadsheet", module: "time", action: "export" },
     ],
   },
   {
@@ -62,7 +63,6 @@ export const NAVIGATION: NavGroup[] = [
 ];
 
 export const PLANNED_PAGES: Record<string, { title: string; phase: string; text: string }> = {
-  personalakte: { title: "Personalakte", phase: "Phase 3", text: "Digitale Personalakte mit getrennten Zugriffsrechten für vertrauliche Dokumente." },
   "kunden-objekte": { title: "Kunden und Objekte", phase: "Phase 4", text: "Kunden, digitale Objektakte, Räume, Leistungsverzeichnis." },
   leistungsnachweise: { title: "Leistungsnachweise", phase: "Phase 4", text: "Digitale Reinigungsnachweise und automatische PDF-Leistungsnachweise." },
   "hygiene-qualitaet": { title: "Hygiene und Qualität", phase: "Phase 4", text: "Hygienepläne, Kontrollen, Mängel, Maßnahmen, Reklamationen." },
