@@ -10,7 +10,7 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 
 | Bereich | Status |
 | --- | --- |
-| Datenbank: Kern, Rollen und Rechte, Audit, RLS | Implementiert, getestet (54 SQL-Prüfungen) |
+| Datenbank: Kern, Rollen und Rechte, Audit, RLS | Implementiert, getestet (102 SQL-Prüfungen insgesamt) |
 | MFA-Pflicht für privilegierte Rollen (in der Datenbank erzwungen) | Implementiert, getestet |
 | Anmeldung, Passwort zurücksetzen, Einladung, TOTP-Einrichtung | Implementiert, getestet (E2E) |
 | Grundlayout Managementportal, Hell/Dunkel, Original-Logos | Implementiert |
@@ -19,10 +19,19 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 | Geschäftsbereiche und Module | Implementiert |
 | Protokolle und Profil | Implementiert |
 | Management-Dashboard | Implementiert (Kennzahlen aus Phase 3 und 4 als „In Vorbereitung“ markiert) |
-| Mitarbeiter-App- und Kundenportal-Grundlayout, Benachrichtigungen, Dokumentablage, globale Suche | Geplant |
+| Dokumentablage (Versionen, Prüfsumme, Dateiprüfung, Archiv, protokollierte Downloads) | Implementiert, getestet |
+| Benachrichtigungen (neue Rolle, neues persönliches Dokument) | Implementiert, getestet |
+| Globale Suche (Benutzer, Mitarbeiter, Dokumente, Bereiche, Seiten; nur Erlaubtes) | Implementiert, getestet |
+| Mitarbeiter-App: Grundlayout, installierbar (PWA), untere Navigation | Implementiert, getestet |
+| Kundenportal: Grundlayout im Logo des Geschäftsbereichs | Implementiert, getestet |
 
 Module, die noch nicht gebaut sind, erscheinen in der Navigation mit ihrer Phase
 und führen auf eine Seite, die das ausdrücklich sagt.
+
+Nach der Anmeldung landet jedes Konto in seinem Bereich: Kunden im Kundenportal
+(`/portal`), Mitarbeiter und Teamleitungen in der Mitarbeiter-App (`/app`),
+Leitungen im Managementportal (`/dashboard`). Teamleitungen und Leitungen können
+zwischen App und Managementportal wechseln.
 
 ## Technik
 
@@ -36,6 +45,9 @@ und führen auf eine Seite, die das ausdrücklich sagt.
 ```
 src/app/(auth)/            Anmeldung, MFA, Passwort
 src/app/(management)/      Managementportal
+src/app/(employee)/app/    Mitarbeiter-App (PWA)
+src/app/(portal)/portal/   Kundenportal
+src/app/dokumente/[id]/    Geprüfter, protokollierter Dateidownload
 src/components/            Designsystem, Shell, Logo
 src/lib/                   Auth (Data Access Layer), Rechte, Supabase-Clients
 supabase/migrations/       SQL-Migrationen (Schema, RLS, Startdaten)
@@ -54,19 +66,27 @@ npm run dev
 Den ersten Superadministrator legt man einmalig per SQL an, siehe
 `supabase/bootstrap-superadmin.sql`.
 
+Ohne Docker (z. B. in Cloud-Entwicklungsumgebungen) startet
+`scripts/local-stack/start.sh` einen Ersatz aus Postgres 16, Supabase Auth
+(GoTrue), PostgREST, einem Mini-Proxy und einem Test-Mailempfänger. Das Skript
+gibt die Werte für `.env.local` aus; Dateien liegen dann mit
+`STORAGE_DRIVER=local` im lokalen Verzeichnis statt in Supabase Storage.
+
 ## Tests
 
 ```bash
 npm test                          # Unit-Tests (Rechte, Weiterleitungen, Logo-Prüfsummen)
-PGUSER=postgres npm run test:db   # Migrationen + 54 Berechtigungsprüfungen in frischer DB
+PGUSER=postgres npm run test:db   # Migrationen + 102 Berechtigungsprüfungen in frischer DB
 npm run typecheck && npm run lint && npm run build
-npx playwright test               # 7 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
+npx playwright test               # 12 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
 ```
 
 `supabase/sql-tests/` prüft u. a.: Bereichstrennung, Team- und Eigenreichweite,
 Kundenrollen ohne Personaldaten, deaktivierte Konten ohne Rechte, Schutz vor
 Rechteausweitung (keine Selbstzuordnung, privilegierte Rollen nur mit Verwaltungsrecht),
-abgeschaltete Module, unveränderliche Protokolle, optimistisches Sperren und die MFA-Pflicht.
+abgeschaltete Module, unveränderliche Protokolle, optimistisches Sperren, die MFA-Pflicht,
+Sichtbarkeit von Dokumenten (eigen, Team, vertraulich, Kunden), Versionen ohne Lücken,
+Archivieren statt Löschen, eigene Benachrichtigungen und die rechtegefilterte Suche.
 
 ## Logos
 
@@ -74,3 +94,7 @@ Die Dateien in `public/brand/original/` sind die gelieferten Originale und dürf
 nicht verändert, neu komprimiert oder ersetzt werden. `src/lib/brand.test.ts` prüft
 ihre SHA-256-Prüfsummen. Dargestellt werden sie nur über `<BrandLogo>`, immer auf
 weißer Fläche und ohne Bildoptimierung.
+
+Die App-Icons in `public/icons/` sind proportional verkleinerte Kopien des
+Gruppenlogos, mittig auf weißer Fläche (`scripts/make-app-icons.py`, kein
+Zuschnitt). Sie werden ersetzt, sobald ein offizielles quadratisches App-Icon vorliegt.

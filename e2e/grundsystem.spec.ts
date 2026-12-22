@@ -84,15 +84,17 @@ test.describe.serial("Grundsystem Phase 2", () => {
     await page.getByLabel("E-Mail-Adresse").fill(ma.email);
     await page.getByLabel("Passwort").fill(PASSWORD);
     await page.getByRole("button", { name: "Anmelden" }).click();
-    await expect(page.getByRole("heading", { name: `Guten Tag, ${ma.first}` })).toBeVisible();
+    // Mitarbeiter starten in der Mitarbeiter-App, nicht im Managementportal
+    await expect(page).toHaveURL(/\/app$/);
+    await expect(page.getByRole("heading", { name: new RegExp(`Guten (Morgen|Tag|Abend), ${ma.first}`) })).toBeVisible();
     await expect(page.getByRole("link", { name: "Benutzer", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Zeiterfassung" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Zeit", exact: true })).toBeVisible();
 
     await page.goto("/verwaltung/benutzer");
-    await expect(page.getByText("Benutzerkonten (1)")).toBeVisible(); // nur das eigene Konto
+    await expect(page).toHaveURL(/\/app$/);
     await expect(page.getByRole("button", { name: "Einladung senden" })).toHaveCount(0);
 
-    await page.goto("/in-vorbereitung/zeiterfassung");
+    await page.goto("/app/in-vorbereitung/zeiterfassung");
     await expect(page.getByText("In Vorbereitung")).toBeVisible();
   });
 
@@ -113,7 +115,7 @@ test.describe.serial("Grundsystem Phase 2", () => {
     await page.getByLabel("Neues Passwort").fill(PASSWORD);
     await page.getByLabel("Passwort wiederholen").fill(PASSWORD);
     await page.getByRole("button", { name: "Passwort speichern" }).click();
-    await expect(page.getByRole("heading", { name: "Guten Tag, Ina" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Guten (Morgen|Tag|Abend), Ina/ })).toBeVisible();
     expect(sql(`select status from core.user_account ua join core.person p on p.id = ua.person_id where p.business_email = '${email}'`)).toBe("active");
   });
 
@@ -128,7 +130,7 @@ test.describe.serial("Grundsystem Phase 2", () => {
     await page.getByLabel("Neues Passwort").fill(`${PASSWORD}-neu`);
     await page.getByLabel("Passwort wiederholen").fill(`${PASSWORD}-neu`);
     await page.getByRole("button", { name: "Passwort speichern" }).click();
-    await expect(page.getByRole("heading", { name: `Guten Tag, ${ma.first}` })).toBeVisible();
+    await expect(page.getByRole("heading", { name: new RegExp(`Guten (Morgen|Tag|Abend), ${ma.first}`) })).toBeVisible();
   });
 
   test("Deaktiviertes Konto kann sich nicht mehr anmelden", async ({ page }) => {

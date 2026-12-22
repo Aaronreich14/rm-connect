@@ -27,6 +27,10 @@ export const NAVIGATION: NavGroup[] = [
     ],
   },
   {
+    label: "Dokumente",
+    items: [{ href: "/dokumente", label: "Dokumentablage", icon: "folder-open", module: "doc", action: "view" }],
+  },
+  {
     label: "Zeit und Planung",
     items: [
       { href: "/in-vorbereitung/zeiterfassung", label: "Zeiterfassung", icon: "clock", module: "time", action: "view", planned: "Phase 3" },
@@ -67,5 +71,17 @@ export const PLANNED_PAGES: Record<string, { title: string; phase: string; text:
   leistungsnachweise: { title: "Leistungsnachweise", phase: "Phase 4", text: "Digitale Reinigungsnachweise und automatische PDF-Leistungsnachweise." },
   "hygiene-qualitaet": { title: "Hygiene und Qualität", phase: "Phase 4", text: "Hygienepläne, Kontrollen, Mängel, Maßnahmen, Reklamationen." },
   material: { title: "Material, Geräte, Schlüssel", phase: "Phase 4", text: "Lager, Bestellungen, Geräte- und Schlüsselverwaltung." },
+  "portal-nachweise": { title: "Leistungsnachweise", phase: "Phase 4", text: "Abruf Ihrer Reinigungs- und Leistungsnachweise als PDF, mit Datum, Objekt und Unterschrift." },
+  "portal-reklamationen": { title: "Reklamationen", phase: "Phase 4", text: "Reklamationen und Mängel melden, mit Fotos, und den Bearbeitungsstand verfolgen." },
+  "portal-objekte": { title: "Objekte und Leistungen", phase: "Phase 4", text: "Ihre Objekte mit vereinbartem Leistungsverzeichnis und Reinigungsplan." },
   berichte: { title: "Berichte", phase: "Phase 7", text: "Berichtsgenerator, geplante Wochenberichte, Export als PDF, Excel und CSV." },
 };
+
+/** Menüpunkte, deren Bezeichnung zum Suchbegriff passt und die der Nutzer sehen darf. */
+export function searchNavigation(query: string, isVisible: (item: NavItem) => boolean): NavItem[] {
+  const q = query.trim().toLocaleLowerCase("de-DE");
+  if (q.length < 2) return [];
+  return NAVIGATION.flatMap((g) => g.items).filter(
+    (item) => isVisible(item) && `${item.label} ${PLANNED_PAGES[item.href.split("/").pop() ?? ""]?.text ?? ""}`.toLocaleLowerCase("de-DE").includes(q),
+  );
+}

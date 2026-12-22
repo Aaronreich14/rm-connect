@@ -19,7 +19,7 @@ async function LoginWithParams({ searchParams }: { searchParams: PageProps<"/log
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <Suspense fallback={<LoginForm next="/dashboard" />}>
+    <Suspense fallback={<LoginForm next="/" />}>
       <LoginWithParams searchParams={searchParams} />
     </Suspense>
   );

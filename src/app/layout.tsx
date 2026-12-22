@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   description: "Enterprise Management System der R&M Unternehmensgruppe",
   applicationName: "R&M CONNECT",
   robots: { index: false, follow: false },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
