@@ -41,7 +41,8 @@ export const NAVIGATION: NavGroup[] = [
   {
     label: "Betrieb",
     items: [
-      { href: "/in-vorbereitung/kunden-objekte", label: "Kunden und Objekte", icon: "building-2", module: "crm", action: "view", planned: "Phase 4" },
+      { href: "/kunden", label: "Kunden", icon: "contact", module: "crm", action: "view" },
+      { href: "/objekte", label: "Objekte", icon: "building-2", module: "crm", action: "view" },
       { href: "/in-vorbereitung/leistungsnachweise", label: "Leistungsnachweise", icon: "clipboard-check", module: "fm.proof", action: "view", planned: "Phase 4" },
       { href: "/in-vorbereitung/hygiene-qualitaet", label: "Hygiene und Qualität", icon: "shield-check", module: "fm.quality", action: "view", planned: "Phase 4" },
       { href: "/in-vorbereitung/material", label: "Material, Geräte, Schlüssel", icon: "package", module: "fm.inventory", action: "view", planned: "Phase 4" },
@@ -63,7 +64,6 @@ export const NAVIGATION: NavGroup[] = [
 ];
 
 export const PLANNED_PAGES: Record<string, { title: string; phase: string; text: string }> = {
-  "kunden-objekte": { title: "Kunden und Objekte", phase: "Phase 4", text: "Kunden, digitale Objektakte, Räume, Leistungsverzeichnis." },
   leistungsnachweise: { title: "Leistungsnachweise", phase: "Phase 4", text: "Digitale Reinigungsnachweise und automatische PDF-Leistungsnachweise." },
   "hygiene-qualitaet": { title: "Hygiene und Qualität", phase: "Phase 4", text: "Hygienepläne, Kontrollen, Mängel, Maßnahmen, Reklamationen." },
   material: { title: "Material, Geräte, Schlüssel", phase: "Phase 4", text: "Lager, Bestellungen, Geräte- und Schlüsselverwaltung." },

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bell, CalendarDays, ChevronRight, LayoutDashboard, Palmtree } from "lucide-react";
+import { Bell, Building2, CalendarDays, ChevronRight, LayoutDashboard, Palmtree } from "lucide-react";
 import { DocumentCards } from "@/components/documents/DocumentCards";
 import { StampCard } from "@/components/time/StampCard";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth";
+import { mySites } from "@/lib/crm-data";
 import { listDocuments } from "@/lib/document-data";
 import { mayEnter } from "@/lib/home";
 import { getNotifications } from "@/lib/notifications";
@@ -32,11 +33,12 @@ async function loadTime(user: CurrentUser) {
 
 async function Start() {
   const user = await getCurrentUser();
-  const [notifications, documents, time, todayShifts] = await Promise.all([
+  const [notifications, documents, time, todayShifts, sites] = await Promise.all([
     getNotifications(3),
     listDocuments({ limit: 3 }),
     loadTime(user),
     myEmployeeId().then((id) => (id ? myShifts(id, berlinToday(), berlinToday()) : [])),
+    mySites(),
   ]);
   const now = new Date();
   const unread = notifications.filter((n) => !n.read_at);
@@ -57,6 +59,14 @@ async function Start() {
         />
         <StampCard key={`${time.state}-${time.since}`} {...time} owner={user.id} />
       </Card>
+
+      {sites.length > 0 ? (
+        <Link href="/app/objekte" className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-text hover:bg-raised">
+          <Building2 className="size-5 text-primary" aria-hidden />
+          <span className="flex-1">Meine Objekte ({sites.length})</span>
+          <ChevronRight className="size-4 text-muted" aria-hidden />
+        </Link>
+      ) : null}
 
       {time.enabled ? (
         <Link href="/app/abwesenheit" className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-text hover:bg-raised">

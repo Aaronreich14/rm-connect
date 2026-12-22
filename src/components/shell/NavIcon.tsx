@@ -1,5 +1,5 @@
 import {
-  BarChart3, Building2, CalendarDays, CalendarX, ClipboardCheck, Clock, FileSpreadsheet,
+  BarChart3, Building2, CalendarDays, CalendarX, ClipboardCheck, Clock, Contact, FileSpreadsheet,
   FolderLock, FolderOpen, Home, User, KeyRound,
   LayoutDashboard, Network, Package, ScrollText, ShieldCheck, UserCog, Users, type LucideIcon,
 } from "lucide-react";
@@ -10,6 +10,7 @@ const ICONS: Record<string, LucideIcon> = {
   "calendar-days": CalendarDays,
   "calendar-x": CalendarX,
   "clipboard-check": ClipboardCheck,
+  contact: Contact,
   clock: Clock,
   "file-spreadsheet": FileSpreadsheet,
   "folder-lock": FolderLock,
