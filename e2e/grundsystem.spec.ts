@@ -94,7 +94,7 @@ test.describe.serial("Grundsystem Phase 2", () => {
     await expect(page).toHaveURL(/\/app$/);
     await expect(page.getByRole("button", { name: "Einladung senden" })).toHaveCount(0);
 
-    await page.goto("/app/in-vorbereitung/zeiterfassung");
+    await page.goto("/app/in-vorbereitung/dienstplan");
     await expect(page.getByText("In Vorbereitung")).toBeVisible();
   });
 

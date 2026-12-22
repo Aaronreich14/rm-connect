@@ -65,7 +65,7 @@ export default function EmployeeAppLayout({ children }: LayoutProps<"/app">) {
               <Home className="size-6" aria-hidden />
               Start
             </TabLink>
-            <TabLink href="/app/in-vorbereitung/zeiterfassung">
+            <TabLink href="/app/zeit">
               <Clock className="size-6" aria-hidden />
               Zeit
             </TabLink>

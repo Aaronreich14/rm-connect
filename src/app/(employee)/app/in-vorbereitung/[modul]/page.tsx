@@ -4,7 +4,7 @@ import { PlannedBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { PLANNED_PAGES } from "@/lib/navigation";
 
-const APP_PAGES = ["zeiterfassung", "dienstplan", "abwesenheiten"];
+const APP_PAGES = ["dienstplan", "abwesenheiten"];
 
 async function Planned({ params }: { params: PageProps<"/app/in-vorbereitung/[modul]">["params"] }) {
   const { modul } = await params;

@@ -46,14 +46,14 @@ const formatDate = (d: string) => dateFormat.format(new Date(`${d}T12:00:00Z`));
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 const num = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
 
-type Rights = { update: boolean; fileView: boolean; fileUpdate: boolean };
+type Rights = { update: boolean; fileView: boolean; fileUpdate: boolean; timeView: boolean };
 
 async function loadRights(employeeId: string): Promise<Rights> {
   const supabase = await createClient();
   const check = (module: string, action: string) =>
     supabase.schema("iam").rpc("can_access_employee", { p_module: module, p_action: action, p_employee: employeeId });
-  const [u, fv, fu] = await Promise.all([check("hr.employee", "update"), check("hr.file", "view"), check("hr.file", "update")]);
-  return { update: u.data === true, fileView: fv.data === true, fileUpdate: fu.data === true };
+  const [u, fv, fu, tv] = await Promise.all([check("hr.employee", "update"), check("hr.file", "view"), check("hr.file", "update"), check("time", "view")]);
+  return { update: u.data === true, fileView: fv.data === true, fileUpdate: fu.data === true, timeView: tv.data === true };
 }
 
 // ---------------------------------------------------------------------------
@@ -459,7 +459,12 @@ async function EmployeeFile({ params, searchParams }: PageProps<"/personal/[id]"
       <PageHeader
         title={`${e.first_name} ${e.last_name}`}
         description={`${e.personnel_number} · ${unitNames || "kein Bereich"} · ${EMPLOYMENT_TYPES[e.employment_type]} · seit ${formatDate(e.entry_date)}${e.exit_date ? ` · Austritt ${formatDate(e.exit_date)}` : ""}`}
-        actions={<Badge tone={status.tone}>{status.label}</Badge>}
+        actions={
+          <div className="flex items-center gap-3">
+            {rights.timeView ? <Link href={`/zeiterfassung/${id}`} className="text-sm text-primary hover:underline">Zeiten</Link> : null}
+            <Badge tone={status.tone}>{status.label}</Badge>
+          </div>
+        }
       />
       <nav className="mb-4 flex gap-1 overflow-x-auto border-b border-border" aria-label="Bereiche der Akte">
         {(Object.keys(TABS) as Tab[]).map((t) => (
