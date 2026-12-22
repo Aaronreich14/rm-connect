@@ -77,7 +77,7 @@ async function Customers({ searchParams }: { searchParams: PageProps<"/kunden">[
 
       {createUnits.length > 0 ? (
         <Card>
-          <CardHeader title="Neuer Kunde" description="Die Kundennummer wird automatisch vergeben." />
+          <CardHeader title="Neuer Kunde" description="Die Kundennummer wird automatisch vergeben." action={<Link href="/kunden/import" className="text-sm font-medium text-primary hover:underline">Aus Excel oder CSV importieren</Link>} />
           <form action={createCustomer} className="grid gap-4 p-5 md:grid-cols-2 lg:grid-cols-3">
             <Field label="Name" htmlFor="c-name"><Input id="c-name" name="name" required maxLength={200} placeholder="z. B. Sonnen-Apotheke" /></Field>
             <Field label="Geschäftsbereich" htmlFor="c-unit">

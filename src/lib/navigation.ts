@@ -46,7 +46,7 @@ export const NAVIGATION: NavGroup[] = [
       { href: "/objekte", label: "Objekte", icon: "building-2", module: "crm", action: "view" },
       { href: "/leistungsnachweise", label: "Leistungsnachweise", icon: "clipboard-check", module: "fm.proof", action: "download", keywords: "Reinigungsnachweise PDF Erfüllung" },
       { href: "/hygiene", label: "Hygiene und Qualität", icon: "shield-check", module: "fm.quality", action: "view", keywords: "Hygienepläne Hygieneplan Reinigungsmittel Desinfektionsmittel Sicherheitsdatenblatt Unterweisungen" },
-      { href: "/in-vorbereitung/material", label: "Material, Geräte, Schlüssel", icon: "package", module: "fm.inventory", action: "view", planned: "Phase 4" },
+      { href: "/material", label: "Material, Geräte, Schlüssel", icon: "package", module: "fm.inventory", action: "view", keywords: "Lager Bestand Materialanforderung Bestellung Lieferant Geräteprüfung DGUV Schlüsselübergabe" },
     ],
   },
   {
@@ -66,7 +66,6 @@ export const NAVIGATION: NavGroup[] = [
 
 export const PLANNED_PAGES: Record<string, { title: string; phase: string; text: string }> = {
   "hygiene-qualitaet": { title: "Hygiene und Qualität", phase: "Phase 4", text: "Hygienepläne, Kontrollen, Mängel, Maßnahmen, Reklamationen." },
-  material: { title: "Material, Geräte, Schlüssel", phase: "Phase 4", text: "Lager, Bestellungen, Geräte- und Schlüsselverwaltung." },
   "portal-nachweise": { title: "Leistungsnachweise", phase: "Phase 4", text: "Abruf Ihrer Reinigungs- und Leistungsnachweise als PDF, mit Datum, Objekt und Unterschrift." },
   "portal-reklamationen": { title: "Reklamationen", phase: "Phase 4", text: "Reklamationen und Mängel melden, mit Fotos, und den Bearbeitungsstand verfolgen." },
   "portal-objekte": { title: "Objekte und Leistungen", phase: "Phase 4", text: "Ihre Objekte mit vereinbartem Leistungsverzeichnis und Reinigungsplan." },
