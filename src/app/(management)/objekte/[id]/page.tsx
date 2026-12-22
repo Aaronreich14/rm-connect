@@ -23,12 +23,13 @@ import { flashFrom } from "@/lib/flash";
 import { Proofs, Specs } from "@/components/services/SiteServices";
 import { canDownloadProof, canManageServices } from "@/lib/services-data";
 import { SiteHygiene } from "@/components/hygiene/SiteHygiene";
+import { SiteQuality } from "@/components/quality/SiteQuality";
 import { canEditHygiene, canReleaseHygiene } from "@/lib/hygiene-data";
 import { can } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Objekt" };
 
-const TABS = { uebersicht: "Objektakte", raeume: "Räume", personal: "Personal", leistungen: "Leistungen", nachweise: "Nachweise", hygiene: "Hygiene" } as const;
+const TABS = { uebersicht: "Objektakte", raeume: "Räume", personal: "Personal", leistungen: "Leistungen", nachweise: "Nachweise", hygiene: "Hygiene", qualitaet: "Qualität" } as const;
 type Tab = keyof typeof TABS;
 
 const dateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "UTC" });
@@ -273,6 +274,7 @@ async function SiteFile({ params, searchParams }: PageProps<"/objekte/[id]">) {
           <Proofs siteId={id} month={typeof sp.monat === "string" ? sp.monat : undefined} day={typeof sp.tag === "string" ? sp.tag : undefined} mayRecord={mayServices} mayReport={mayReport} />
         ) : null}
         {tab === "hygiene" ? <SiteHygiene site={site} rooms={rooms} staff={staff} mayEdit={mayHygiene} mayRelease={mayRelease} /> : null}
+        {tab === "qualitaet" ? <SiteQuality site={site} rooms={rooms} staff={staff} managerName={site.manager_id ? await managerName(site.id) : null} /> : null}
       </div>
     </>
   );

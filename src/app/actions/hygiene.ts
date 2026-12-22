@@ -37,7 +37,7 @@ const productSchema = z.object({
 
 export async function saveProduct(formData: FormData) {
   await getCurrentUser();
-  const page = "/hygiene";
+  const page = "/hygiene?tab=mittel";
   const parsed = productSchema.safeParse({
     id: blankToNull(formData.get("id")),
     version: blankToNull(formData.get("version")),
@@ -93,13 +93,13 @@ export async function saveProduct(formData: FormData) {
 export async function archiveProduct(formData: FormData) {
   await getCurrentUser();
   const input = z.object({ id: z.uuid(), version: z.coerce.number().int() }).safeParse(Object.fromEntries(formData));
-  if (!input.success) back("/hygiene", "fehler", "Ungültige Anfrage.");
+  if (!input.success) back("/hygiene?tab=mittel", "fehler", "Ungültige Anfrage.");
   const supabase = await createClient();
   const { data, error } = await supabase.schema("fm").from("product")
     .update({ archived_at: new Date().toISOString(), version: input.data.version }).eq("id", input.data.id).select("name");
-  if (error) back("/hygiene", "fehler", message(error));
-  if (!data?.length) back("/hygiene", "fehler", "Keine Berechtigung.");
-  back("/hygiene", "ok", `„${data[0].name}“ archiviert.`);
+  if (error) back("/hygiene?tab=mittel", "fehler", message(error));
+  if (!data?.length) back("/hygiene?tab=mittel", "fehler", "Keine Berechtigung.");
+  back("/hygiene?tab=mittel", "ok", `„${data[0].name}“ archiviert.`);
 }
 
 // ---------------------------------------------------------------------------

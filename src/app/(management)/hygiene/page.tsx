@@ -19,11 +19,22 @@ import { germanDate, GHS, PRODUCT_KINDS, TRAINING_KINDS, type GhsCode } from "@/
 import { listProducts, listSessions, type ProductRow } from "@/lib/hygiene-data";
 import { can } from "@/lib/permissions";
 import { cn } from "@/components/ui/cn";
+import {
+  ComplaintsOverview, DefectsOverview, InspectionsOverview, RequirementsOverview, TemplatesOverview,
+} from "@/components/quality/QualityOverview";
 import { getSelectedUnit, getVisibleUnits } from "@/lib/units";
 
 export const metadata: Metadata = { title: "Hygiene und Qualität" };
 
-const TABS = { mittel: "Reinigungsmittel", unterweisungen: "Unterweisungen" } as const;
+const TABS = {
+  maengel: "Mängel",
+  reklamationen: "Reklamationen",
+  kontrollen: "Kontrollen",
+  pflichten: "Dokupflichten",
+  checklisten: "Checklisten",
+  mittel: "Reinigungsmittel",
+  unterweisungen: "Unterweisungen",
+} as const;
 type Tab = keyof typeof TABS;
 
 function ProductForm({ units, product }: { units: { id: string; name: string }[]; product?: ProductRow }) {
@@ -163,7 +174,7 @@ async function Trainings({ unitId }: { unitId?: string }) {
 async function Content({ searchParams }: { searchParams: PageProps<"/hygiene">["searchParams"] }) {
   await connection();
   const sp = await searchParams;
-  const tab: Tab = typeof sp.tab === "string" && sp.tab in TABS ? (sp.tab as Tab) : "mittel";
+  const tab: Tab = typeof sp.tab === "string" && sp.tab in TABS ? (sp.tab as Tab) : "maengel";
   const [user, units, selected, flash] = await Promise.all([getCurrentUser(), getVisibleUnits(), getSelectedUnit(), flashFrom(searchParams)]);
   const editUnits = units.filter((u) => can(user.permissions, "fm.quality", "update", u.id, "unit"));
   return (
@@ -179,6 +190,11 @@ async function Content({ searchParams }: { searchParams: PageProps<"/hygiene">["
       <div className="flex flex-col gap-4">
         {flash.ok ? <Alert tone="success">{flash.ok}</Alert> : null}
         {flash.fehler ? <Alert tone="danger">{flash.fehler}</Alert> : null}
+        {tab === "maengel" ? <DefectsOverview unitId={selected?.id} /> : null}
+        {tab === "reklamationen" ? <ComplaintsOverview unitId={selected?.id} /> : null}
+        {tab === "kontrollen" ? <InspectionsOverview unitId={selected?.id} /> : null}
+        {tab === "pflichten" ? <RequirementsOverview unitId={selected?.id} /> : null}
+        {tab === "checklisten" ? <TemplatesOverview unitId={selected?.id} editUnits={editUnits} /> : null}
         {tab === "mittel" ? <Products unitId={selected?.id} mayEdit={editUnits.length > 0} units={editUnits} /> : null}
         {tab === "unterweisungen" ? <Trainings unitId={selected?.id} /> : null}
       </div>
@@ -189,7 +205,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/hygiene">["
 export default function HygienePage({ searchParams }: PageProps<"/hygiene">) {
   return (
     <>
-      <PageHeader title="Hygiene und Qualität" description="Reinigungs- und Desinfektionsmittel mit Sicherheitsdatenblatt und Unterweisungen. Hygienepläne stehen in der Objektakte." />
+      <PageHeader title="Hygiene und Qualität" description="Mängel, Reklamationen, Kontrollen und Pflichten aller Objekte, dazu Checklisten, Reinigungsmittel und Unterweisungen. Hygienepläne stehen in der Objektakte." />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-raised" />}>
         <Content searchParams={searchParams} />
       </Suspense>
