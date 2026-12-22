@@ -21,6 +21,7 @@ export function MonthDays({
   canRequest,
   backPath,
   today,
+  marks = {},
 }: {
   days: DaySummary[];
   events: TimeEvent[];
@@ -29,13 +30,15 @@ export function MonthDays({
   backPath: string;
   /** Heutiges Datum (Berlin): künftige Tage zeigen nur das Soll, keine Abweichung. */
   today: string;
+  /** Feiertage und Abwesenheiten je Tag, z. B. "Urlaub" oder "1. Weihnachtsfeiertag" */
+  marks?: Record<string, string>;
 }) {
   const byDay = new Map<string, TimeEvent[]>();
   for (const e of events) {
     const d = berlinDate(e.occurred_at);
     byDay.set(d, [...(byDay.get(d) ?? []), e]);
   }
-  const visible = days.filter((d) => d.worked_minutes > 0 || d.target_minutes > 0 || d.warnings.length > 0 || byDay.has(d.day));
+  const visible = days.filter((d) => d.worked_minutes > 0 || d.target_minutes > 0 || d.warnings.length > 0 || byDay.has(d.day) || !!marks[d.day]);
 
   if (visible.length === 0) return <p className="p-5 text-sm text-muted">In diesem Monat gibt es keine Zeiten und kein Soll.</p>;
 
@@ -62,6 +65,7 @@ export function MonthDays({
                   <span className={cn("text-sm tabular", diff < 0 ? "text-danger" : diff > 0 ? "text-success" : "text-muted")}>{formatMinutes(diff, true)}</span>
                 )}
                 <span className="flex flex-wrap gap-1">
+                  {marks[d.day] ? <Badge tone="info">{marks[d.day]}</Badge> : null}
                   {[...new Set(d.warnings.map((w) => WARNINGS[w].label))].map((label) => (
                     <Badge key={label} tone="warning">{label}</Badge>
                   ))}

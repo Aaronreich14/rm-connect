@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { dayMarks } from "@/lib/absence-data";
 import { flashFrom } from "@/lib/flash";
 import { berlinToday, berlinToUtc, CORRECTION_ACTIONS, CORRECTION_STATUS, formatMinutes, monthRange, STAMP_KINDS } from "@/lib/time";
 import { getBalance, getDays, getEvents, listCorrections, myEmployeeId } from "@/lib/time-data";
@@ -27,11 +28,12 @@ async function MyTime({ searchParams }: { searchParams: PageProps<"/app/zeit">["
   const today = berlinToday();
   const r = monthRange(typeof sp.monat === "string" ? sp.monat : undefined, today);
   const until = r.to < today ? r.to : today;
-  const [days, events, balance, corrections] = await Promise.all([
+  const [days, events, balance, corrections, marks] = await Promise.all([
     getDays(employeeId, r.from, r.to),
     getEvents(employeeId, berlinToUtc(r.from, "00:00")!.toISOString(), berlinToUtc(r.next + "-01", "00:00")!.toISOString()),
     getBalance(employeeId, until),
     listCorrections({ employeeId, limit: 20 }),
+    dayMarks(employeeId, r.from, r.to),
   ]);
   const monthWorked = days.reduce((a, d) => a + d.worked_minutes, 0);
   const monthTarget = days.filter((d) => d.day <= until).reduce((a, d) => a + d.target_minutes, 0);
@@ -65,9 +67,10 @@ async function MyTime({ searchParams }: { searchParams: PageProps<"/app/zeit">["
             <ChevronRight className="size-5" aria-hidden />
           </Link>
         </div>
-        <MonthDays days={days} events={events} employeeId={employeeId} canRequest backPath={back} today={today} />
+        <MonthDays days={days} events={events} employeeId={employeeId} canRequest backPath={back} today={today} marks={marks} />
         <p className="border-t border-border px-5 py-3 text-xs text-muted">
-          Feiertage, Urlaub und Krankheit werden mit dem nächsten Ausbauschritt im Soll berücksichtigt.
+          An Feiertagen (Baden-Württemberg) und an genehmigten Urlaubs- und Krankheitstagen gibt es kein Soll.{" "}
+          <Link href="/app/abwesenheit" className="text-primary underline">Urlaub und Krankmeldung</Link>
         </p>
       </Card>
 

@@ -6,11 +6,11 @@ Kfz Gutachten Zentrum, mit Managementportal, Mitarbeiter-App (PWA) und Kundenpor
 
 Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phase 1: Konzeption“.
 
-## Stand: Phase 2 (Grundsystem) und Phase 3a/3b (Mitarbeiterstamm, Zeiterfassung)
+## Stand: Phase 2 (Grundsystem) und Phase 3a–3c (Mitarbeiterstamm, Zeiterfassung, Urlaub/Krankmeldung)
 
 | Bereich | Status |
 | --- | --- |
-| Datenbank: Kern, Rollen und Rechte, Audit, RLS | Implementiert, getestet (184 SQL-Prüfungen insgesamt) |
+| Datenbank: Kern, Rollen und Rechte, Audit, RLS | Implementiert, getestet (219 SQL-Prüfungen insgesamt) |
 | MFA-Pflicht für privilegierte Rollen (in der Datenbank erzwungen) | Implementiert, getestet |
 | Anmeldung, Passwort zurücksetzen, Einladung, TOTP-Einrichtung | Implementiert, getestet (E2E) |
 | Grundlayout Managementportal, Hell/Dunkel, Original-Logos | Implementiert |
@@ -29,8 +29,11 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 | Arbeitszeitmodelle mit Gültigkeit ab (Wochen- und Tagesstunden, Urlaubstage) | Implementiert, getestet |
 | Ein- und Austritts-Checklisten, App-Zugang aus der Personalakte einladen | Implementiert, getestet |
 | Zeiterfassung: Stempeln in der App (Standort nur bei Kommen/Gehen), Pausen | Implementiert, getestet |
-| Tagesauswertung nach ArbZG (Pausen 6 h/9 h, 10 h, 11 h Ruhezeit), Zeitkonto | Implementiert, getestet (Feiertage und Abwesenheiten folgen mit 3c) |
+| Tagesauswertung nach ArbZG (Pausen 6 h/9 h, 10 h, 11 h Ruhezeit), Zeitkonto | Implementiert, getestet |
 | Korrekturen mit Vier-Augen-Prinzip, Anwesenheit, Monatsansicht je Mitarbeiter | Implementiert, getestet |
+| Urlaubsanträge mit Freigabe, anteiliger Anspruch, Resturlaub, Urlaubskonten | Implementiert, getestet |
+| Krankmeldung ohne Diagnose (Teamleitung/Planung sehen nur „abwesend“) | Implementiert, getestet |
+| Feiertage Baden-Württemberg 2024–2040, kein Soll an Feiertagen und Abwesenheitstagen | Implementiert, getestet |
 
 Module, die noch nicht gebaut sind, erscheinen in der Navigation mit ihrer Phase
 und führen auf eine Seite, die das ausdrücklich sagt.
@@ -64,7 +67,7 @@ public/brand/original/     Original-Logos, byte-genau (Prüfsummentest)
 
 Beim gehosteten Supabase müssen unter *Project Settings › API › Exposed schemas*
 dieselben Schemas freigegeben sein wie in `supabase/config.toml` (`core, iam, hr,
-audit, doc, notify, tm`), sonst antwortet die API für diese Tabellen mit Fehlern.
+audit, doc, notify, tm, ab`), sonst antwortet die API für diese Tabellen mit Fehlern.
 
 ## Entwicklung
 
@@ -89,7 +92,7 @@ gibt die Werte für `.env.local` aus; Dateien liegen dann mit
 npm test                          # Unit-Tests (Rechte, Weiterleitungen, Logo-Prüfsummen)
 PGUSER=postgres npm run test:db   # Migrationen + 102 Berechtigungsprüfungen in frischer DB
 npm run typecheck && npm run lint && npm run build
-npx playwright test               # 22 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
+npx playwright test               # 26 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
 ```
 
 `supabase/sql-tests/` prüft u. a.: Bereichstrennung, Team- und Eigenreichweite,

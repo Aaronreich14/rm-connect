@@ -11,6 +11,7 @@ import { Field, Input, Select } from "@/components/ui/Field";
 import { KpiCard } from "@/components/ui/KpiCard";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { dayMarks } from "@/lib/absence-data";
 import { flashFrom } from "@/lib/flash";
 import { getEmployee } from "@/lib/personnel-data";
 import { createClient } from "@/lib/supabase/server";
@@ -34,11 +35,12 @@ async function EmployeeTime({ params, searchParams }: PageProps<"/zeiterfassung/
   const today = berlinToday();
   const r = monthRange(typeof sp.monat === "string" ? sp.monat : undefined, today);
   const until = r.to < today ? r.to : today;
-  const [days, events, balance, flash] = await Promise.all([
+  const [days, events, balance, flash, marks] = await Promise.all([
     getDays(id, r.from, r.to),
     getEvents(id, berlinToUtc(r.from, "00:00")!.toISOString(), berlinToUtc(r.next + "-01", "00:00")!.toISOString()),
     getBalance(id, until),
     flashFrom(searchParams),
+    dayMarks(id, r.from, r.to),
   ]);
   const worked = days.reduce((a, d) => a + d.worked_minutes, 0);
   const target = days.filter((d) => d.day <= until).reduce((a, d) => a + d.target_minutes, 0);
@@ -73,7 +75,7 @@ async function EmployeeTime({ params, searchParams }: PageProps<"/zeiterfassung/
               <ChevronRight className="size-5" aria-hidden />
             </Link>
           </div>
-          <MonthDays days={days} events={events} employeeId={id} canRequest={canCreate === true} backPath={back} today={today} />
+          <MonthDays days={days} events={events} employeeId={id} canRequest={canCreate === true} backPath={back} today={today} marks={marks} />
         </Card>
         {canCreate ? (
           <Card>

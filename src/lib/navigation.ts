@@ -23,7 +23,7 @@ export const NAVIGATION: NavGroup[] = [
     items: [
       { href: "/personal", label: "Mitarbeiter", icon: "users", module: "hr.employee", action: "view" },
       { href: "/in-vorbereitung/personalakte", label: "Personalakte", icon: "folder-lock", module: "hr.file", action: "view", planned: "Phase 3" },
-      { href: "/in-vorbereitung/abwesenheiten", label: "Urlaub und Krankmeldung", icon: "calendar-x", module: "absence", action: "view", planned: "Phase 3" },
+      { href: "/abwesenheiten", label: "Urlaub und Krankmeldung", icon: "calendar-x", module: "absence", action: "view" },
     ],
   },
   {
@@ -63,7 +63,6 @@ export const NAVIGATION: NavGroup[] = [
 
 export const PLANNED_PAGES: Record<string, { title: string; phase: string; text: string }> = {
   personalakte: { title: "Personalakte", phase: "Phase 3", text: "Digitale Personalakte mit getrennten Zugriffsrechten für vertrauliche Dokumente." },
-  abwesenheiten: { title: "Urlaub und Krankmeldung", phase: "Phase 3", text: "Urlaubsanträge, Genehmigungen, Krankmeldungen ohne Diagnose, Vertretungen." },
   dienstplan: { title: "Dienstplan", phase: "Phase 3", text: "Tages-, Wochen- und Monatsplanung mit Prüfung von Qualifikation, Abwesenheit und Überschneidungen." },
   "kunden-objekte": { title: "Kunden und Objekte", phase: "Phase 4", text: "Kunden, digitale Objektakte, Räume, Leistungsverzeichnis." },
   leistungsnachweise: { title: "Leistungsnachweise", phase: "Phase 4", text: "Digitale Reinigungsnachweise und automatische PDF-Leistungsnachweise." },
