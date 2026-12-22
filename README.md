@@ -59,6 +59,10 @@ supabase/sql-tests/        Berechtigungstests direkt in Postgres
 public/brand/original/     Original-Logos, byte-genau (Prüfsummentest)
 ```
 
+Beim gehosteten Supabase müssen unter *Project Settings › API › Exposed schemas*
+dieselben Schemas freigegeben sein wie in `supabase/config.toml` (`core, iam, hr,
+audit, doc, notify`), sonst antwortet die API für diese Tabellen mit Fehlern.
+
 ## Entwicklung
 
 ```bash
