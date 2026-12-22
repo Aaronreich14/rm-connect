@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bell, Building2, CalendarDays, ChevronRight, ClipboardCheck, LayoutDashboard, Palmtree } from "lucide-react";
+import { Bell, Building2, CalendarDays, ChevronRight, ClipboardCheck, LayoutDashboard, Palmtree, Wrench } from "lucide-react";
 import { DocumentCards } from "@/components/documents/DocumentCards";
 import { StampCard } from "@/components/time/StampCard";
 import { Badge } from "@/components/ui/Badge";
@@ -8,6 +8,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 import { mySites } from "@/lib/crm-data";
 import { myOpenItems } from "@/lib/hygiene-data";
+import { myDefects } from "@/lib/quality-data";
 import { listDocuments } from "@/lib/document-data";
 import { mayEnter } from "@/lib/home";
 import { getNotifications } from "@/lib/notifications";
@@ -34,13 +35,14 @@ async function loadTime(user: CurrentUser) {
 
 async function Start() {
   const user = await getCurrentUser();
-  const [notifications, documents, time, todayShifts, sites, openItems] = await Promise.all([
+  const [notifications, documents, time, todayShifts, sites, openItems, defects] = await Promise.all([
     getNotifications(3),
     listDocuments({ limit: 3 }),
     loadTime(user),
     myEmployeeId().then((id) => (id ? myShifts(id, berlinToday(), berlinToday()) : [])),
     mySites(),
     myOpenItems(),
+    myDefects(),
   ]);
   const now = new Date();
   const unread = notifications.filter((n) => !n.read_at);
@@ -83,6 +85,14 @@ async function Start() {
             ))}
           </ul>
         </Card>
+      ) : null}
+
+      {defects.some((d) => d.status === "open") ? (
+        <Link href="/app/maengel" className="flex min-h-14 items-center gap-3 rounded-xl border border-warning/40 bg-surface px-4 text-sm font-medium text-text hover:bg-raised">
+          <Wrench className="size-5 text-warning" aria-hidden />
+          <span className="flex-1">Mängel beheben ({defects.filter((d) => d.status === "open").length})</span>
+          <ChevronRight className="size-4 text-muted" aria-hidden />
+        </Link>
       ) : null}
 
       {sites.length > 0 ? (

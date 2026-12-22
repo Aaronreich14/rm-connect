@@ -48,6 +48,10 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 | Reinigungs- und Desinfektionsmittel mit Dosierung, Einwirkzeit, GHS, VAH und Sicherheitsdatenblatt | Implementiert, getestet |
 | Hygienepläne je Objekt und Sprache: Entwurf, Freigabe, Versionen, Kenntnisnahme durch das Objektpersonal | Implementiert, getestet |
 | Unterweisungen mit Teilnahmebestätigung in der App, Wiederholungsintervall und Stand je Person | Implementiert, getestet |
+| Qualitätskontrollen nach Checkliste (gewichtet, Note in %), mangelhafte Punkte werden zu Mängeln | Implementiert, getestet |
+| Mängel mit Maßnahme, Verantwortlichem, Frist, Erledigung in der App und Abnahme durch eine zweite Person | Implementiert, getestet |
+| Reklamationen (Kunde, Portal, QR, intern) mit interner Notiz, Antwort an den Kunden und Mangel daraus | Implementiert, getestet |
+| Dokumentationspflichten je Objekt mit Intervall und Fälligkeit (Erinnerung: `qm.notify_due_requirements()` täglich per pg_cron) | Implementiert, getestet |
 
 Module, die noch nicht gebaut sind, erscheinen in der Navigation mit ihrer Phase
 und führen auf eine Seite, die das ausdrücklich sagt.
@@ -81,7 +85,7 @@ public/brand/original/     Original-Logos, byte-genau (Prüfsummentest)
 
 Beim gehosteten Supabase müssen unter *Project Settings › API › Exposed schemas*
 dieselben Schemas freigegeben sein wie in `supabase/config.toml` (`core, iam, hr,
-audit, doc, notify, tm, ab, pl, crm, fm`), sonst antwortet die API für diese Tabellen mit Fehlern.
+audit, doc, notify, tm, ab, pl, crm, fm, qm`), sonst antwortet die API für diese Tabellen mit Fehlern.
 
 ## Entwicklung
 
@@ -106,7 +110,7 @@ gibt die Werte für `.env.local` aus; Dateien liegen dann mit
 npm test                          # Unit-Tests (Rechte, Weiterleitungen, Logo-Prüfsummen)
 PGUSER=postgres npm run test:db   # Migrationen + 102 Berechtigungsprüfungen in frischer DB
 npm run typecheck && npm run lint && npm run build
-npx playwright test               # 42 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
+npx playwright test               # 45 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
 ```
 
 `supabase/sql-tests/` prüft u. a.: Bereichstrennung, Team- und Eigenreichweite,

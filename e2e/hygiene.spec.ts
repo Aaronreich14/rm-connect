@@ -40,6 +40,7 @@ test.describe.serial("Hygiene", () => {
     blSecret = await signIn(page, bl.email, PASSWORD);
     await page.getByRole("link", { name: "Hygiene und Qualität" }).first().click();
     await expect(page.getByRole("heading", { name: "Hygiene und Qualität", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "Reinigungsmittel" }).click();
     const form = page.locator("form", { has: page.getByRole("button", { name: "Mittel aufnehmen" }) });
     await form.getByLabel("Bereich", { exact: true }).selectOption({ label: "R&M Gebäudedienste" });
     await form.getByLabel("Produktname").fill(product);
