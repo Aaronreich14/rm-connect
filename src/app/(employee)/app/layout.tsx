@@ -69,7 +69,7 @@ export default function EmployeeAppLayout({ children }: LayoutProps<"/app">) {
               <Clock className="size-6" aria-hidden />
               Zeit
             </TabLink>
-            <TabLink href="/app/in-vorbereitung/dienstplan">
+            <TabLink href="/app/dienstplan">
               <CalendarDays className="size-6" aria-hidden />
               Plan
             </TabLink>

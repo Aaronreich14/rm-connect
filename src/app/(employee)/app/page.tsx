@@ -3,12 +3,13 @@ import { Suspense } from "react";
 import { Bell, CalendarDays, ChevronRight, LayoutDashboard, Palmtree } from "lucide-react";
 import { DocumentCards } from "@/components/documents/DocumentCards";
 import { StampCard } from "@/components/time/StampCard";
-import { Badge, PlannedBadge } from "@/components/ui/Badge";
+import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 import { listDocuments } from "@/lib/document-data";
 import { mayEnter } from "@/lib/home";
 import { getNotifications } from "@/lib/notifications";
+import { myShifts, timeOf } from "@/lib/plan-data";
 import { canAnywhere } from "@/lib/permissions";
 import { berlinToday } from "@/lib/time";
 import { getDays, getMyState, myEmployeeId } from "@/lib/time-data";
@@ -31,7 +32,12 @@ async function loadTime(user: CurrentUser) {
 
 async function Start() {
   const user = await getCurrentUser();
-  const [notifications, documents, time] = await Promise.all([getNotifications(3), listDocuments({ limit: 3 }), loadTime(user)]);
+  const [notifications, documents, time, todayShifts] = await Promise.all([
+    getNotifications(3),
+    listDocuments({ limit: 3 }),
+    loadTime(user),
+    myEmployeeId().then((id) => (id ? myShifts(id, berlinToday(), berlinToday()) : [])),
+  ]);
   const now = new Date();
   const unread = notifications.filter((n) => !n.read_at);
 
@@ -61,10 +67,16 @@ async function Start() {
       ) : null}
 
       <Card>
-        <CardHeader title="Mein Dienst heute" action={<PlannedBadge />} />
-        <div className="flex items-center gap-3 p-5 text-sm text-muted">
-          <CalendarDays className="size-5 shrink-0" aria-hidden />
-          Dienstplan, Objekte und Aufgaben erscheinen hier ab Phase 3.
+        <CardHeader title="Mein Dienst heute" action={<Link href="/app/dienstplan" className="text-sm font-medium text-primary">Plan</Link>} />
+        <div className="flex items-center gap-3 p-5 text-sm">
+          <CalendarDays className="size-5 shrink-0 text-muted" aria-hidden />
+          {todayShifts.length === 0 ? (
+            <span className="text-muted">Heute ist keine Schicht für dich veröffentlicht.</span>
+          ) : (
+            <span className="font-medium text-text">
+              {todayShifts.map((s) => `${timeOf(s.start_at)}–${timeOf(s.end_at)} ${s.template_name ?? ""}`.trim()).join(", ")}
+            </span>
+          )}
         </div>
       </Card>
 

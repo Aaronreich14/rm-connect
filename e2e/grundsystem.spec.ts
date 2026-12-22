@@ -94,8 +94,8 @@ test.describe.serial("Grundsystem Phase 2", () => {
     await expect(page).toHaveURL(/\/app$/);
     await expect(page.getByRole("button", { name: "Einladung senden" })).toHaveCount(0);
 
-    await page.goto("/app/in-vorbereitung/dienstplan");
-    await expect(page.getByText("In Vorbereitung")).toBeVisible();
+    await page.goto("/app/dienstplan");
+    await expect(page.getByRole("heading", { name: "Mein Dienstplan" })).toBeVisible();
   });
 
   test("Eingeladene Person legt per E-Mail-Link ihr Passwort fest und ist danach aktiv", async ({ page }) => {

@@ -10,7 +10,7 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 
 | Bereich | Status |
 | --- | --- |
-| Datenbank: Kern, Rollen und Rechte, Audit, RLS | Implementiert, getestet (219 SQL-Prüfungen insgesamt) |
+| Datenbank: Kern, Rollen und Rechte, Audit, RLS | Implementiert, getestet (243 SQL-Prüfungen insgesamt) |
 | MFA-Pflicht für privilegierte Rollen (in der Datenbank erzwungen) | Implementiert, getestet |
 | Anmeldung, Passwort zurücksetzen, Einladung, TOTP-Einrichtung | Implementiert, getestet (E2E) |
 | Grundlayout Managementportal, Hell/Dunkel, Original-Logos | Implementiert |
@@ -34,6 +34,9 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 | Urlaubsanträge mit Freigabe, anteiliger Anspruch, Resturlaub, Urlaubskonten | Implementiert, getestet |
 | Krankmeldung ohne Diagnose (Teamleitung/Planung sehen nur „abwesend“) | Implementiert, getestet |
 | Feiertage Baden-Württemberg 2024–2040, kein Soll an Feiertagen und Abwesenheitstagen | Implementiert, getestet |
+| Dienstplan: Schichtvorlagen, Wochenplan je Bereich, Entwurf und Veröffentlichung | Implementiert, getestet |
+| Planprüfung: Überschneidung, Abwesenheit, Feiertag, 10 h, Pause, 11 h Ruhezeit | Implementiert, getestet |
+| Mein Dienstplan in der App, Benachrichtigung bei Veröffentlichung und Absage | Implementiert, getestet |
 
 Module, die noch nicht gebaut sind, erscheinen in der Navigation mit ihrer Phase
 und führen auf eine Seite, die das ausdrücklich sagt.
@@ -67,7 +70,7 @@ public/brand/original/     Original-Logos, byte-genau (Prüfsummentest)
 
 Beim gehosteten Supabase müssen unter *Project Settings › API › Exposed schemas*
 dieselben Schemas freigegeben sein wie in `supabase/config.toml` (`core, iam, hr,
-audit, doc, notify, tm, ab`), sonst antwortet die API für diese Tabellen mit Fehlern.
+audit, doc, notify, tm, ab, pl`), sonst antwortet die API für diese Tabellen mit Fehlern.
 
 ## Entwicklung
 
@@ -92,7 +95,7 @@ gibt die Werte für `.env.local` aus; Dateien liegen dann mit
 npm test                          # Unit-Tests (Rechte, Weiterleitungen, Logo-Prüfsummen)
 PGUSER=postgres npm run test:db   # Migrationen + 102 Berechtigungsprüfungen in frischer DB
 npm run typecheck && npm run lint && npm run build
-npx playwright test               # 26 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
+npx playwright test               # 29 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
 ```
 
 `supabase/sql-tests/` prüft u. a.: Bereichstrennung, Team- und Eigenreichweite,
