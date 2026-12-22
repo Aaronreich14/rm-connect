@@ -10,8 +10,15 @@ export const DOCUMENT_CATEGORIES = {
   nachweis: "Nachweis und Zertifikat",
   personal: "Personal",
   sonstiges: "Sonstiges",
+  lohn: "Lohn und Gehalt",
+  bescheinigung: "Bescheinigung und Zeugnis",
 } as const;
 export type DocumentCategory = keyof typeof DOCUMENT_CATEGORIES;
+
+/** Kategorien der allgemeinen Dokumentablage */
+export const GENERAL_CATEGORIES = ["allgemein", "anweisung", "vertrag", "nachweis", "sonstiges"] as const satisfies readonly DocumentCategory[];
+/** Kategorien der Personalakte */
+export const FILE_CATEGORIES = ["vertrag", "lohn", "bescheinigung", "nachweis", "personal", "sonstiges"] as const satisfies readonly DocumentCategory[];
 
 // Erlaubte Dateitypen mit den Anfangsbytes, an denen sie erkennbar sind.
 // Die Angabe des Browsers allein reicht nicht.

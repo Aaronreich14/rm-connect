@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, CheckCircle2, Circle } from "lucide-react";
+import { Archive, ArrowLeft, CheckCircle2, Circle, Download, Eye, Lock, Upload } from "lucide-react";
+import { archiveFileDocument, uploadFileDocument, uploadFileVersion } from "@/app/actions/hr-file";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
+import { buttonClass } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -12,6 +14,8 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { EmptyState, Table, Td, Th } from "@/components/ui/Table";
 import { cn } from "@/components/ui/cn";
 import { getCurrentUser } from "@/lib/auth";
+import { currentVersion, listDocuments } from "@/lib/document-data";
+import { ACCEPT_ATTRIBUTE, DOCUMENT_CATEGORIES, FILE_CATEGORIES, formatBytes, type DocumentCategory } from "@/lib/documents";
 import { flashFrom } from "@/lib/flash";
 import { can } from "@/lib/permissions";
 import { distributeHours, EMPLOYEE_STATUS, EMPLOYMENT_TYPES, RESPONSIBLE, WEEKDAYS } from "@/lib/personnel";
@@ -37,6 +41,7 @@ const TABS = {
   eintritt: "Eintritt",
   austritt: "Austritt",
   zugang: "Zugang",
+  akte: "Dokumente",
 } as const;
 type Tab = keyof typeof TABS;
 
@@ -46,14 +51,16 @@ const formatDate = (d: string) => dateFormat.format(new Date(`${d}T12:00:00Z`));
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 const num = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
 
-type Rights = { update: boolean; fileView: boolean; fileUpdate: boolean; timeView: boolean };
+type Rights = { update: boolean; fileView: boolean; fileUpdate: boolean; fileArchive: boolean; timeView: boolean };
 
 async function loadRights(employeeId: string): Promise<Rights> {
   const supabase = await createClient();
   const check = (module: string, action: string) =>
     supabase.schema("iam").rpc("can_access_employee", { p_module: module, p_action: action, p_employee: employeeId });
-  const [u, fv, fu, tv] = await Promise.all([check("hr.employee", "update"), check("hr.file", "view"), check("hr.file", "update"), check("time", "view")]);
-  return { update: u.data === true, fileView: fv.data === true, fileUpdate: fu.data === true, timeView: tv.data === true };
+  const [u, fv, fu, fa, tv] = await Promise.all([
+    check("hr.employee", "update"), check("hr.file", "view"), check("hr.file", "update"), check("hr.file", "archive"), check("time", "view"),
+  ]);
+  return { update: u.data === true, fileView: fv.data === true, fileUpdate: fu.data === true, fileArchive: fa.data === true, timeView: tv.data === true };
 }
 
 // ---------------------------------------------------------------------------
@@ -441,6 +448,121 @@ async function Access({ e }: { e: EmployeeRow }) {
 }
 
 // ---------------------------------------------------------------------------
+// Dokumente der Personalakte
+// ---------------------------------------------------------------------------
+async function FileDocuments({ e, rights }: { e: EmployeeRow; rights: Rights }) {
+  if (!rights.fileView) {
+    return <Alert tone="info">Die Dokumente der Personalakte sieht nur die Personalabteilung.</Alert>;
+  }
+  const documents = await listDocuments({ module: "hr.file", ownerId: e.id });
+  return (
+    <>
+      {rights.fileUpdate ? (
+        <Card>
+          <CardHeader title="Dokument ablegen" description="PDF, JPG, PNG, Word oder Excel bis 20 MB. Die Person wird benachrichtigt und sieht das Dokument in der App, außer es ist nur für die Personalabteilung." />
+          <form action={uploadFileDocument} className="grid gap-4 p-5 md:grid-cols-2 lg:grid-cols-3">
+            <input type="hidden" name="employeeId" value={e.id} />
+            <Field label="Titel" htmlFor="f-title"><Input id="f-title" name="title" required maxLength={200} placeholder="z. B. Arbeitsvertrag" /></Field>
+            <Field label="Kategorie" htmlFor="f-category">
+              <Select id="f-category" name="category" defaultValue="vertrag">
+                {FILE_CATEGORIES.map((k) => (
+                  <option key={k} value={k}>{DOCUMENT_CATEGORIES[k]}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Datei" htmlFor="f-datei"><Input id="f-datei" name="datei" type="file" required accept={ACCEPT_ATTRIBUTE} className="py-1.5" /></Field>
+            <Field label="Beschreibung (optional)" htmlFor="f-description"><Input id="f-description" name="description" maxLength={2000} /></Field>
+            <div className="flex flex-col justify-end gap-3 lg:col-span-2">
+              <label className="flex items-center gap-2 text-sm text-text">
+                <input type="checkbox" name="confidential" className="size-4 accent-[var(--primary)]" />
+                Nur für die Personalabteilung (nicht in der App der Person)
+              </label>
+              <SubmitButton className="self-start">
+                <Upload className="size-4" aria-hidden /> In Personalakte ablegen
+              </SubmitButton>
+            </div>
+          </form>
+        </Card>
+      ) : null}
+      <Card>
+        <CardHeader title="Dokumente" description="Archivierte Dokumente bleiben für die Aufbewahrungsfrist gespeichert. Jeder Abruf wird protokolliert." />
+        {documents.length === 0 ? (
+          <EmptyState title="Noch keine Dokumente" text="Verträge, Bescheinigungen und Nachweise dieser Person erscheinen hier." />
+        ) : (
+          <Table>
+            <thead>
+              <tr>
+                <Th>Dokument</Th>
+                <Th className="hidden md:table-cell">Kategorie</Th>
+                <Th>Version</Th>
+                <Th className="hidden md:table-cell">Abgelegt</Th>
+                <Th><span className="sr-only">Aktionen</span></Th>
+              </tr>
+            </thead>
+            <tbody>
+              {documents.map((d) => {
+                const v = currentVersion(d);
+                return (
+                  <tr key={d.id}>
+                    <Td>
+                      <div className="flex flex-wrap items-center gap-2 font-medium">
+                        {d.title}
+                        {d.confidential ? <Badge tone="warning"><Lock className="size-3" aria-hidden /> Nur Personalabteilung</Badge> : null}
+                      </div>
+                      {d.description ? <p className="mt-0.5 text-xs text-muted">{d.description}</p> : null}
+                      {v ? <p className="mt-0.5 text-xs text-muted">{v.file_name} · {formatBytes(v.size_bytes)}</p> : null}
+                    </Td>
+                    <Td className="hidden md:table-cell">{DOCUMENT_CATEGORIES[d.category as DocumentCategory] ?? d.category}</Td>
+                    <Td className="tabular">{d.current_version}</Td>
+                    <Td className="tabular hidden whitespace-nowrap md:table-cell">{dateFormat.format(new Date(d.created_at))}</Td>
+                    <Td>
+                      <div className="flex items-center justify-end gap-1">
+                        <a href={`/dokumente/${d.id}/datei?ansehen=1`} target="_blank" rel="noopener" className={buttonClass("ghost", "sm")} title="Ansehen">
+                          <Eye className="size-4" aria-hidden /><span className="sr-only">{d.title} ansehen</span>
+                        </a>
+                        <a href={`/dokumente/${d.id}/datei`} className={buttonClass("ghost", "sm")} title="Herunterladen">
+                          <Download className="size-4" aria-hidden /><span className="sr-only">{d.title} herunterladen</span>
+                        </a>
+                        {rights.fileUpdate ? (
+                          <details className="relative">
+                            <summary className={buttonClass("ghost", "sm", "cursor-pointer list-none")} title="Neue Version">
+                              <Upload className="size-4" aria-hidden /><span className="sr-only">Neue Version von {d.title}</span>
+                            </summary>
+                            <form action={uploadFileVersion} className="absolute right-0 z-10 mt-1 flex w-72 flex-col gap-3 rounded-xl border border-border bg-surface p-4 shadow-lg">
+                              <input type="hidden" name="id" value={d.id} />
+                              <input type="hidden" name="unitId" value={d.business_unit_id} />
+                              <input type="hidden" name="employeeId" value={e.id} />
+                              <Field label="Neue Version" htmlFor={`v-${d.id}`}>
+                                <Input id={`v-${d.id}`} name="datei" type="file" required accept={ACCEPT_ATTRIBUTE} className="py-1.5" />
+                              </Field>
+                              <SubmitButton size="sm">Version speichern</SubmitButton>
+                            </form>
+                          </details>
+                        ) : null}
+                        {rights.fileArchive ? (
+                          <form action={archiveFileDocument}>
+                            <input type="hidden" name="id" value={d.id} />
+                            <input type="hidden" name="version" value={d.version} />
+                            <input type="hidden" name="employeeId" value={e.id} />
+                            <button type="submit" className={buttonClass("ghost", "sm")} title="Archivieren">
+                              <Archive className="size-4" aria-hidden /><span className="sr-only">{d.title} archivieren</span>
+                            </button>
+                          </form>
+                        ) : null}
+                      </div>
+                    </Td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Table>
+        )}
+      </Card>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
 async function EmployeeFile({ params, searchParams }: PageProps<"/personal/[id]">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -467,7 +589,7 @@ async function EmployeeFile({ params, searchParams }: PageProps<"/personal/[id]"
         }
       />
       <nav className="mb-4 flex gap-1 overflow-x-auto border-b border-border" aria-label="Bereiche der Akte">
-        {(Object.keys(TABS) as Tab[]).map((t) => (
+        {(Object.keys(TABS) as Tab[]).filter((t) => t !== "akte" || rights.fileView).map((t) => (
           <Link
             key={t}
             href={t === "uebersicht" ? `/personal/${id}` : `/personal/${id}?tab=${t}`}
@@ -490,6 +612,7 @@ async function EmployeeFile({ params, searchParams }: PageProps<"/personal/[id]"
         {tab === "eintritt" ? <Checklists e={e} rights={rights} kind="onboarding" /> : null}
         {tab === "austritt" ? <Checklists e={e} rights={rights} kind="offboarding" /> : null}
         {tab === "zugang" ? <Access e={e} /> : null}
+        {tab === "akte" ? <FileDocuments e={e} rights={rights} /> : null}
       </div>
     </>
   );

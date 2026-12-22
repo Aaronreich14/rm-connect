@@ -12,7 +12,7 @@ import { SubmitButton } from "@/components/ui/SubmitButton";
 import { EmptyState, Table, Td, Th } from "@/components/ui/Table";
 import { getCurrentUser } from "@/lib/auth";
 import { currentVersion, listDocuments } from "@/lib/document-data";
-import { ACCEPT_ATTRIBUTE, DOCUMENT_CATEGORIES, formatBytes, type DocumentCategory } from "@/lib/documents";
+import { ACCEPT_ATTRIBUTE, DOCUMENT_CATEGORIES, formatBytes, GENERAL_CATEGORIES, type DocumentCategory } from "@/lib/documents";
 import { flashFrom } from "@/lib/flash";
 import { can } from "@/lib/permissions";
 import { getSelectedUnit, getVisibleUnits } from "@/lib/units";
@@ -27,7 +27,7 @@ async function Documents({ searchParams }: { searchParams: PageProps<"/dokumente
   const archived = sp.archiv === "1";
   const search = typeof sp.suche === "string" ? sp.suche : "";
   const [user, units, selected, flash] = await Promise.all([getCurrentUser(), getVisibleUnits(), getSelectedUnit(), flashFrom(searchParams)]);
-  const documents = await listDocuments({ unitId: selected?.id, search, archived });
+  const documents = await listDocuments({ unitId: selected?.id, search, archived, module: "doc" });
   const unitName = new Map(units.map((u) => [u.id, u.name]));
   const uploadUnits = units.filter((u) => can(user.permissions, "doc", "create", u.id));
   const p = user.permissions;
@@ -53,8 +53,8 @@ async function Documents({ searchParams }: { searchParams: PageProps<"/dokumente
             </Field>
             <Field label="Kategorie" htmlFor="category">
               <Select id="category" name="category" defaultValue="allgemein">
-                {Object.entries(DOCUMENT_CATEGORIES).map(([k, v]) => (
-                  <option key={k} value={k}>{v}</option>
+                {GENERAL_CATEGORIES.map((k) => (
+                  <option key={k} value={k}>{DOCUMENT_CATEGORIES[k]}</option>
                 ))}
               </Select>
             </Field>

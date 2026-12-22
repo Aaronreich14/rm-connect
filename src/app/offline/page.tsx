@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { WifiOff } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { OfflineStamp } from "@/components/time/OfflineStamp";
 
 export const metadata: Metadata = { title: "Keine Verbindung" };
 
@@ -13,10 +14,11 @@ export default function OfflinePage() {
       <div>
         <h1 className="text-xl font-semibold text-text">Keine Verbindung</h1>
         <p className="mt-2 text-sm text-muted">
-          R&amp;M CONNECT braucht eine Internetverbindung. Aus Datenschutzgründen werden keine Daten auf dem Gerät
-          gespeichert. Bitte versuche es gleich noch einmal.
+          R&amp;M CONNECT braucht eine Internetverbindung. Aus Datenschutzgründen werden keine Seiten oder Daten auf dem
+          Gerät gespeichert, nur Stempelungen ohne Verbindung, bis sie übertragen sind.
         </p>
       </div>
+      <OfflineStamp />
       <a href="/app" className="inline-flex h-14 items-center rounded-lg bg-primary px-6 font-medium text-primary-fg">
         Erneut versuchen
       </a>

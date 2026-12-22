@@ -55,7 +55,7 @@ async function Start() {
           title="Arbeitszeit"
           action={time.enabled ? <Link href="/app/zeit" className="text-sm font-medium text-primary">Meine Zeiten</Link> : undefined}
         />
-        <StampCard key={`${time.state}-${time.since}`} {...time} />
+        <StampCard key={`${time.state}-${time.since}`} {...time} owner={user.id} />
       </Card>
 
       {time.enabled ? (
