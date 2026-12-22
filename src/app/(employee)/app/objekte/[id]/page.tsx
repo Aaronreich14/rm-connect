@@ -7,15 +7,22 @@ import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { addressLine, HYGIENE_LEVELS, HYGIENE_ZONES, ROOM_TYPES } from "@/lib/crm";
 import { getSite, listRooms } from "@/lib/crm-data";
+import { Alert } from "@/components/ui/Alert";
+import { TaskList } from "@/components/services/TaskList";
+import { flashFrom } from "@/lib/flash";
+import { dueTasks } from "@/lib/services-data";
+import { berlinToday } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Objekt" };
 
-async function Site({ params }: PageProps<"/app/objekte/[id]">) {
+async function Site({ params, searchParams }: PageProps<"/app/objekte/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const site = await getSite(id);
   if (!site) notFound();
-  const rooms = await listRooms(id);
+  const today = berlinToday();
+  const [rooms, tasks, flash] = await Promise.all([listRooms(id), dueTasks(id, today), flashFrom(searchParams)]);
+  const open = tasks.filter((t) => !t.status).length;
   const address = addressLine(site);
   const block = (label: string, value: string | null) =>
     value ? (
@@ -37,6 +44,12 @@ async function Site({ params }: PageProps<"/app/objekte/[id]">) {
           </a>
         ) : null}
       </div>
+      {flash.ok ? <Alert tone="success">{flash.ok}</Alert> : null}
+      {flash.fehler ? <Alert tone="danger">{flash.fehler}</Alert> : null}
+      <Card>
+        <CardHeader title="Heute zu erledigen" description={tasks.length ? (open ? `${open} von ${tasks.length} offen` : "Alles erledigt") : undefined} />
+        <TaskList tasks={tasks} day={today} backPath={`/app/objekte/${id}`} canRecord />
+      </Card>
       <Card>
         <div className="flex flex-col gap-3 p-5">
           {block("Reinigungszeiten", site.cleaning_times)}
