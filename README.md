@@ -52,6 +52,11 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 | Mängel mit Maßnahme, Verantwortlichem, Frist, Erledigung in der App und Abnahme durch eine zweite Person | Implementiert, getestet |
 | Reklamationen (Kunde, Portal, QR, intern) mit interner Notiz, Antwort an den Kunden und Mangel daraus | Implementiert, getestet |
 | Dokumentationspflichten je Objekt mit Intervall und Fälligkeit (Erinnerung: `qm.notify_due_requirements()` täglich per pg_cron) | Implementiert, getestet |
+| Material: Artikel, Lieferanten, Zentral- und Objektlager mit Mindestbestand, Zugang/Abgang/Inventur (unveränderbar) | Implementiert, getestet |
+| Materialanforderung in der App, Freigabe durch eine zweite Person, Bestellung, Lieferung bucht den Bestand | Implementiert, getestet |
+| Geräte mit Inventarnummer, Standort, Zustand, Prüfintervall (z. B. DGUV V3); Prüfung, Wartung, Reparatur, Schaden, Umzug | Implementiert, getestet |
+| Schlüssel je Objekt: Ausgabe, Empfangsbestätigung in der App, Rückgabe, Verlustmeldung | Implementiert, getestet |
+| Import von Kunden und Objekten aus Excel (.xlsx) oder CSV mit Probelauf und Fehlerliste | Implementiert, getestet |
 
 Module, die noch nicht gebaut sind, erscheinen in der Navigation mit ihrer Phase
 und führen auf eine Seite, die das ausdrücklich sagt.
@@ -110,7 +115,7 @@ gibt die Werte für `.env.local` aus; Dateien liegen dann mit
 npm test                          # Unit-Tests (Rechte, Weiterleitungen, Logo-Prüfsummen)
 PGUSER=postgres npm run test:db   # Migrationen + 102 Berechtigungsprüfungen in frischer DB
 npm run typecheck && npm run lint && npm run build
-npx playwright test               # 45 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
+npx playwright test               # 48 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
 ```
 
 `supabase/sql-tests/` prüft u. a.: Bereichstrennung, Team- und Eigenreichweite,

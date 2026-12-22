@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bell, Building2, CalendarDays, ChevronRight, ClipboardCheck, LayoutDashboard, Palmtree, Wrench } from "lucide-react";
+import { Bell, Building2, CalendarDays, ChevronRight, ClipboardCheck, KeyRound, LayoutDashboard, Package, Palmtree, Wrench } from "lucide-react";
 import { DocumentCards } from "@/components/documents/DocumentCards";
 import { StampCard } from "@/components/time/StampCard";
 import { Badge } from "@/components/ui/Badge";
@@ -9,6 +9,7 @@ import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 import { mySites } from "@/lib/crm-data";
 import { myOpenItems } from "@/lib/hygiene-data";
 import { myDefects } from "@/lib/quality-data";
+import { myHandovers } from "@/lib/inventory-data";
 import { listDocuments } from "@/lib/document-data";
 import { mayEnter } from "@/lib/home";
 import { getNotifications } from "@/lib/notifications";
@@ -44,6 +45,8 @@ async function Start() {
     myOpenItems(),
     myDefects(),
   ]);
+  const keysToConfirm = (await myHandovers()).filter((h) => !h.confirmed_at && !h.lost_at).length;
+  const mayRequest = sites.length > 0 && canAnywhere(user.permissions, "fm.inventory", "create", "assigned");
   const now = new Date();
   const unread = notifications.filter((n) => !n.read_at);
 
@@ -91,6 +94,22 @@ async function Start() {
         <Link href="/app/maengel" className="flex min-h-14 items-center gap-3 rounded-xl border border-warning/40 bg-surface px-4 text-sm font-medium text-text hover:bg-raised">
           <Wrench className="size-5 text-warning" aria-hidden />
           <span className="flex-1">Mängel beheben ({defects.filter((d) => d.status === "open").length})</span>
+          <ChevronRight className="size-4 text-muted" aria-hidden />
+        </Link>
+      ) : null}
+
+      {keysToConfirm > 0 ? (
+        <Link href="/app/schluessel" className="flex min-h-14 items-center gap-3 rounded-xl border border-warning/40 bg-surface px-4 text-sm font-medium text-text hover:bg-raised">
+          <KeyRound className="size-5 text-warning" aria-hidden />
+          <span className="flex-1">Schlüsselempfang bestätigen ({keysToConfirm})</span>
+          <ChevronRight className="size-4 text-muted" aria-hidden />
+        </Link>
+      ) : null}
+
+      {mayRequest ? (
+        <Link href="/app/material" className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-text hover:bg-raised">
+          <Package className="size-5 text-primary" aria-hidden />
+          <span className="flex-1">Material anfordern, Gerät defekt melden</span>
           <ChevronRight className="size-4 text-muted" aria-hidden />
         </Link>
       ) : null}
