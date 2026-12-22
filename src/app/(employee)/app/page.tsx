@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bell, Building2, CalendarDays, ChevronRight, LayoutDashboard, Palmtree } from "lucide-react";
+import { Bell, Building2, CalendarDays, ChevronRight, ClipboardCheck, LayoutDashboard, Palmtree } from "lucide-react";
 import { DocumentCards } from "@/components/documents/DocumentCards";
 import { StampCard } from "@/components/time/StampCard";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 import { mySites } from "@/lib/crm-data";
+import { myOpenItems } from "@/lib/hygiene-data";
 import { listDocuments } from "@/lib/document-data";
 import { mayEnter } from "@/lib/home";
 import { getNotifications } from "@/lib/notifications";
@@ -33,12 +34,13 @@ async function loadTime(user: CurrentUser) {
 
 async function Start() {
   const user = await getCurrentUser();
-  const [notifications, documents, time, todayShifts, sites] = await Promise.all([
+  const [notifications, documents, time, todayShifts, sites, openItems] = await Promise.all([
     getNotifications(3),
     listDocuments({ limit: 3 }),
     loadTime(user),
     myEmployeeId().then((id) => (id ? myShifts(id, berlinToday(), berlinToday()) : [])),
     mySites(),
+    myOpenItems(),
   ]);
   const now = new Date();
   const unread = notifications.filter((n) => !n.read_at);
@@ -59,6 +61,29 @@ async function Start() {
         />
         <StampCard key={`${time.state}-${time.since}`} {...time} owner={user.id} />
       </Card>
+
+      {openItems.length > 0 ? (
+        <Card>
+          <CardHeader title={`Bitte bestätigen (${openItems.length})`} />
+          <ul className="divide-y divide-border">
+            {openItems.map((o) => (
+              <li key={`${o.kind}-${o.id}`}>
+                <Link
+                  href={o.kind === "plan" ? `/app/objekte/${o.site_id}/hygiene/${o.plan_id}` : "/app/unterweisungen"}
+                  className="flex min-h-12 items-center gap-3 px-5 py-2 text-sm hover:bg-raised"
+                >
+                  <ClipboardCheck className="size-5 text-warning" aria-hidden />
+                  <span className="flex-1">
+                    <span className="font-medium text-text">{o.title}</span>
+                    <span className="block text-xs text-muted">{o.kind === "plan" ? `Hygieneplan, ${o.info}` : `Unterweisung vom ${o.info}`}</span>
+                  </span>
+                  <ChevronRight className="size-4 text-muted" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
 
       {sites.length > 0 ? (
         <Link href="/app/objekte" className="flex min-h-14 items-center gap-3 rounded-xl border border-border bg-surface px-4 text-sm font-medium text-text hover:bg-raised">

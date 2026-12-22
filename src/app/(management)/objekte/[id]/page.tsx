@@ -22,11 +22,13 @@ import {
 import { flashFrom } from "@/lib/flash";
 import { Proofs, Specs } from "@/components/services/SiteServices";
 import { canDownloadProof, canManageServices } from "@/lib/services-data";
+import { SiteHygiene } from "@/components/hygiene/SiteHygiene";
+import { canEditHygiene, canReleaseHygiene } from "@/lib/hygiene-data";
 import { can } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Objekt" };
 
-const TABS = { uebersicht: "Objektakte", raeume: "Räume", personal: "Personal", leistungen: "Leistungen", nachweise: "Nachweise" } as const;
+const TABS = { uebersicht: "Objektakte", raeume: "Räume", personal: "Personal", leistungen: "Leistungen", nachweise: "Nachweise", hygiene: "Hygiene" } as const;
 type Tab = keyof typeof TABS;
 
 const dateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "UTC" });
@@ -227,8 +229,9 @@ async function SiteFile({ params, searchParams }: PageProps<"/objekte/[id]">) {
   const [user, site, flash] = await Promise.all([getCurrentUser(), getSite(id), flashFrom(searchParams)]);
   if (!site) notFound();
   const tab: Tab = typeof sp.tab === "string" && sp.tab in TABS ? (sp.tab as Tab) : "uebersicht";
-  const [customer, mayEdit, rooms, staff, mayServices, mayReport] = await Promise.all([
+  const [customer, mayEdit, rooms, staff, mayServices, mayReport, mayHygiene, mayRelease] = await Promise.all([
     getCustomer(site.customer_id), canSite(id, "update"), listRooms(id), listStaff(id), canManageServices(id), canDownloadProof(id),
+    canEditHygiene(id), canReleaseHygiene(id),
   ]);
   const mayManage = can(user.permissions, "crm", "update", site.business_unit_id);
 
@@ -269,6 +272,7 @@ async function SiteFile({ params, searchParams }: PageProps<"/objekte/[id]">) {
         {tab === "nachweise" ? (
           <Proofs siteId={id} month={typeof sp.monat === "string" ? sp.monat : undefined} day={typeof sp.tag === "string" ? sp.tag : undefined} mayRecord={mayServices} mayReport={mayReport} />
         ) : null}
+        {tab === "hygiene" ? <SiteHygiene site={site} rooms={rooms} staff={staff} mayEdit={mayHygiene} mayRelease={mayRelease} /> : null}
       </div>
     </>
   );
