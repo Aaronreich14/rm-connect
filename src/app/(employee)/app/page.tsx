@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bell, CalendarDays, ChevronRight, Clock, LayoutDashboard } from "lucide-react";
+import { Bell, CalendarDays, ChevronRight, LayoutDashboard } from "lucide-react";
 import { DocumentCards } from "@/components/documents/DocumentCards";
+import { StampCard } from "@/components/time/StampCard";
 import { Badge, PlannedBadge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 import { listDocuments } from "@/lib/document-data";
 import { mayEnter } from "@/lib/home";
 import { getNotifications } from "@/lib/notifications";
+import { canAnywhere } from "@/lib/permissions";
+import { berlinToday } from "@/lib/time";
+import { getDays, getMyState, myEmployeeId } from "@/lib/time-data";
 
 const dayFormat = new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Berlin" });
 
@@ -17,9 +20,18 @@ function greeting(now: Date) {
   return hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
 }
 
+async function loadTime(user: CurrentUser) {
+  const employeeId = await myEmployeeId();
+  const enabled = !!employeeId && canAnywhere(user.permissions, "time", "create", "own");
+  if (!employeeId || !enabled) return { enabled: false, state: "out" as const, since: null, forgotten: null, workedTodayMinutes: 0 };
+  const today = berlinToday();
+  const [{ state, since, forgotten }, days] = await Promise.all([getMyState(), getDays(employeeId, today, today)]);
+  return { enabled, state, since, forgotten, workedTodayMinutes: days[0]?.worked_minutes ?? 0 };
+}
+
 async function Start() {
   const user = await getCurrentUser();
-  const [notifications, documents] = await Promise.all([getNotifications(3), listDocuments({ limit: 3 })]);
+  const [notifications, documents, time] = await Promise.all([getNotifications(3), listDocuments({ limit: 3 }), loadTime(user)]);
   const now = new Date();
   const unread = notifications.filter((n) => !n.read_at);
 
@@ -33,13 +45,11 @@ async function Start() {
       </div>
 
       <Card>
-        <CardHeader title="Arbeitszeit" action={<PlannedBadge />} />
-        <div className="flex flex-col gap-3 p-5">
-          <Button size="lg" disabled className="w-full">
-            <Clock className="size-5" aria-hidden /> Kommen stempeln
-          </Button>
-          <p className="text-sm text-muted">Die Zeiterfassung mit Stempeln, Pausen und Zeitkonto folgt in Phase 3.</p>
-        </div>
+        <CardHeader
+          title="Arbeitszeit"
+          action={time.enabled ? <Link href="/app/zeit" className="text-sm font-medium text-primary">Meine Zeiten</Link> : undefined}
+        />
+        <StampCard key={`${time.state}-${time.since}`} {...time} />
       </Card>
 
       <Card>
