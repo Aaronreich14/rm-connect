@@ -61,7 +61,7 @@ test.describe.serial("Dokumente, App und Kundenportal", () => {
     await page.getByRole("searchbox", { name: "Globale Suche" }).press("Enter");
     await expect(page).toHaveURL(/\/suche\?q=Hygieneplan/);
     await expect(page.getByRole("link", { name: new RegExp(docTitle) })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Hygiene und Qualität/ })).toBeVisible(); // Seite aus der Navigation
+    await expect(page.getByRole("main").getByRole("link", { name: /Hygiene und Qualität/ })).toBeVisible(); // Seite aus der Navigation
     if (shots) await page.screenshot({ path: `${shots}/11-suche.png`, fullPage: true });
 
     await page.getByRole("link", { name: /Benachrichtigungen, 1 ungelesen/ }).click();

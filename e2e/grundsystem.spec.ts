@@ -67,7 +67,7 @@ test.describe.serial("Grundsystem Phase 2", () => {
     await page.getByLabel("Geschäftliche E-Mail").fill(`neu.${run}@test.local`);
     await page.locator("#unitId").selectOption({ label: "R&M Gebäudedienste" });
     await page.getByRole("button", { name: "Einladung senden" }).click();
-    await expect(page.getByText("Ina Eingeladen wurde eingeladen.")).toBeVisible();
+    await expect(page.getByText("Ina Eingeladen wurde eingeladen.")).toBeVisible({ timeout: 20_000 }); // Liste wächst mit jedem lokalen Testlauf
     await expect(page.getByRole("row", { name: new RegExp(`neu\\.${run}@test\\.local`) }).getByText("Eingeladen", { exact: true })).toBeVisible();
     if (shots) await page.screenshot({ path: `${shots}/05-benutzer.png`, fullPage: true });
 

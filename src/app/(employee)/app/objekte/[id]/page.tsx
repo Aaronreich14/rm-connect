@@ -11,6 +11,8 @@ import { Alert } from "@/components/ui/Alert";
 import { TaskList } from "@/components/services/TaskList";
 import { flashFrom } from "@/lib/flash";
 import { dueTasks } from "@/lib/services-data";
+import { listPlans, myOpenItems } from "@/lib/hygiene-data";
+import { PLAN_LANGUAGES } from "@/lib/hygiene";
 import { berlinToday } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Objekt" };
@@ -21,7 +23,9 @@ async function Site({ params, searchParams }: PageProps<"/app/objekte/[id]">) {
   const site = await getSite(id);
   if (!site) notFound();
   const today = berlinToday();
-  const [rooms, tasks, flash] = await Promise.all([listRooms(id), dueTasks(id, today), flashFrom(searchParams)]);
+  const [rooms, tasks, flash, plans, openItems] = await Promise.all([listRooms(id), dueTasks(id, today), flashFrom(searchParams), listPlans(id), myOpenItems()]);
+  const released = plans.filter((p) => p.current_version > 0);
+  const toAck = new Set(openItems.filter((o) => o.kind === "plan").map((o) => o.plan_id));
   const open = tasks.filter((t) => !t.status).length;
   const address = addressLine(site);
   const block = (label: string, value: string | null) =>
@@ -50,6 +54,24 @@ async function Site({ params, searchParams }: PageProps<"/app/objekte/[id]">) {
         <CardHeader title="Heute zu erledigen" description={tasks.length ? (open ? `${open} von ${tasks.length} offen` : "Alles erledigt") : undefined} />
         <TaskList tasks={tasks} day={today} backPath={`/app/objekte/${id}`} canRecord />
       </Card>
+      {released.length > 0 ? (
+        <Card>
+          <CardHeader title="Hygienepläne" />
+          <ul className="divide-y divide-border">
+            {released.map((p) => (
+              <li key={p.id}>
+                <Link href={`/app/objekte/${id}/hygiene/${p.id}`} className="flex min-h-12 items-center gap-3 px-5 py-2 text-sm hover:bg-raised">
+                  <span className="flex-1">
+                    <span className="font-medium text-text">{p.title}</span>
+                    <span className="block text-xs text-muted">{PLAN_LANGUAGES[p.language]} · Version {p.current_version}</span>
+                  </span>
+                  {toAck.has(p.id) ? <Badge tone="warning">Bitte lesen</Badge> : <Badge tone="success">Gelesen</Badge>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
       <Card>
         <div className="flex flex-col gap-3 p-5">
           {block("Reinigungszeiten", site.cleaning_times)}

@@ -45,6 +45,9 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 | Leistungsverzeichnis je Objekt und Raum (Katalog, täglich/wöchentlich/14-täglich/monatlich, Wochentage, Minuten) | Implementiert, getestet |
 | Digitale Reinigungsnachweise in der App (erledigt, teilweise, nicht möglich mit Begründung; heute und gestern) | Implementiert, getestet |
 | Monatsauswertung mit Erfüllungsgrad und PDF-Leistungsnachweis (Original-Logo unverändert eingebettet), protokolliert | Implementiert, getestet |
+| Reinigungs- und Desinfektionsmittel mit Dosierung, Einwirkzeit, GHS, VAH und Sicherheitsdatenblatt | Implementiert, getestet |
+| Hygienepläne je Objekt und Sprache: Entwurf, Freigabe, Versionen, Kenntnisnahme durch das Objektpersonal | Implementiert, getestet |
+| Unterweisungen mit Teilnahmebestätigung in der App, Wiederholungsintervall und Stand je Person | Implementiert, getestet |
 
 Module, die noch nicht gebaut sind, erscheinen in der Navigation mit ihrer Phase
 und führen auf eine Seite, die das ausdrücklich sagt.
@@ -103,7 +106,7 @@ gibt die Werte für `.env.local` aus; Dateien liegen dann mit
 npm test                          # Unit-Tests (Rechte, Weiterleitungen, Logo-Prüfsummen)
 PGUSER=postgres npm run test:db   # Migrationen + 102 Berechtigungsprüfungen in frischer DB
 npm run typecheck && npm run lint && npm run build
-npx playwright test               # 39 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
+npx playwright test               # 42 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
 ```
 
 `supabase/sql-tests/` prüft u. a.: Bereichstrennung, Team- und Eigenreichweite,

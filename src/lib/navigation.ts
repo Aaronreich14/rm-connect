@@ -7,6 +7,7 @@ export type NavItem = {
   module: string;
   action: Action;
   planned?: string; // Phase, in der das Modul folgt
+  keywords?: string; // zusätzliche Suchbegriffe für die globale Suche
 };
 
 export type NavGroup = { label: string; items: NavItem[] };
@@ -43,8 +44,8 @@ export const NAVIGATION: NavGroup[] = [
     items: [
       { href: "/kunden", label: "Kunden", icon: "contact", module: "crm", action: "view" },
       { href: "/objekte", label: "Objekte", icon: "building-2", module: "crm", action: "view" },
-      { href: "/leistungsnachweise", label: "Leistungsnachweise", icon: "clipboard-check", module: "fm.proof", action: "download" },
-      { href: "/in-vorbereitung/hygiene-qualitaet", label: "Hygiene und Qualität", icon: "shield-check", module: "fm.quality", action: "view", planned: "Phase 4" },
+      { href: "/leistungsnachweise", label: "Leistungsnachweise", icon: "clipboard-check", module: "fm.proof", action: "download", keywords: "Reinigungsnachweise PDF Erfüllung" },
+      { href: "/hygiene", label: "Hygiene und Qualität", icon: "shield-check", module: "fm.quality", action: "view", keywords: "Hygienepläne Hygieneplan Reinigungsmittel Desinfektionsmittel Sicherheitsdatenblatt Unterweisungen" },
       { href: "/in-vorbereitung/material", label: "Material, Geräte, Schlüssel", icon: "package", module: "fm.inventory", action: "view", planned: "Phase 4" },
     ],
   },
@@ -77,6 +78,6 @@ export function searchNavigation(query: string, isVisible: (item: NavItem) => bo
   const q = query.trim().toLocaleLowerCase("de-DE");
   if (q.length < 2) return [];
   return NAVIGATION.flatMap((g) => g.items).filter(
-    (item) => isVisible(item) && `${item.label} ${PLANNED_PAGES[item.href.split("/").pop() ?? ""]?.text ?? ""}`.toLocaleLowerCase("de-DE").includes(q),
+    (item) => isVisible(item) && `${item.label} ${item.keywords ?? ""} ${PLANNED_PAGES[item.href.split("/").pop() ?? ""]?.text ?? ""}`.toLocaleLowerCase("de-DE").includes(q),
   );
 }
