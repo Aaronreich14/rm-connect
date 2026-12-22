@@ -58,7 +58,7 @@ export GOTRUE_LOG_LEVEL=warn
 ENV
 cat > postgrest.conf <<CONF
 db-uri = "postgres://authenticator:$PGPW@127.0.0.1:5432/$DB"
-db-schemas = "core,iam,hr,audit,doc,notify,tm,ab"
+db-schemas = "core,iam,hr,audit,doc,notify,tm,ab,pl"
 db-anon-role = "anon"
 jwt-secret = "$JWT_SECRET"
 server-host = "127.0.0.1"

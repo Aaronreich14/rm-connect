@@ -34,7 +34,7 @@ export const NAVIGATION: NavGroup[] = [
     label: "Zeit und Planung",
     items: [
       { href: "/zeiterfassung", label: "Zeiterfassung", icon: "clock", module: "time", action: "view" },
-      { href: "/in-vorbereitung/dienstplan", label: "Dienstplan", icon: "calendar-days", module: "plan", action: "view", planned: "Phase 3" },
+      { href: "/dienstplan", label: "Dienstplan", icon: "calendar-days", module: "plan", action: "view" },
     ],
   },
   {
@@ -63,7 +63,6 @@ export const NAVIGATION: NavGroup[] = [
 
 export const PLANNED_PAGES: Record<string, { title: string; phase: string; text: string }> = {
   personalakte: { title: "Personalakte", phase: "Phase 3", text: "Digitale Personalakte mit getrennten Zugriffsrechten für vertrauliche Dokumente." },
-  dienstplan: { title: "Dienstplan", phase: "Phase 3", text: "Tages-, Wochen- und Monatsplanung mit Prüfung von Qualifikation, Abwesenheit und Überschneidungen." },
   "kunden-objekte": { title: "Kunden und Objekte", phase: "Phase 4", text: "Kunden, digitale Objektakte, Räume, Leistungsverzeichnis." },
   leistungsnachweise: { title: "Leistungsnachweise", phase: "Phase 4", text: "Digitale Reinigungsnachweise und automatische PDF-Leistungsnachweise." },
   "hygiene-qualitaet": { title: "Hygiene und Qualität", phase: "Phase 4", text: "Hygienepläne, Kontrollen, Mängel, Maßnahmen, Reklamationen." },
