@@ -14,14 +14,16 @@ export function sql(statement: string) {
 }
 
 /** Legt ein aktives Konto mit Passwort und Rolle an (nur für Tests). */
-export async function createTestUser(opts: { email: string; password: string; first: string; last: string; roles: string[]; unit?: string }) {
+export async function createTestUser(opts: {
+  email: string; password: string; first: string; last: string; roles: string[]; unit?: string; kind?: "internal" | "customer";
+}) {
   const { data, error } = await admin.auth.admin.createUser({ email: opts.email, password: opts.password, email_confirm: true });
   if (error) throw error;
   const id = data.user.id;
   const unit = opts.unit ? `(select id from core.business_unit where code = '${opts.unit}')` : "null";
   sql(`
     with p as (insert into core.person (first_name, last_name, business_email) values ('${opts.first}', '${opts.last}', '${opts.email}') returning id)
-    insert into core.user_account (id, person_id, status) select '${id}', p.id, 'active' from p;
+    insert into core.user_account (id, person_id, status, kind) select '${id}', p.id, 'active', '${opts.kind ?? "internal"}' from p;
     insert into iam.role_assignment (user_id, role_id, business_unit_id)
       select '${id}', r.id, ${unit} from iam.role r where r.key in (${opts.roles.map((r) => `'${r}'`).join(",")});
   `);
@@ -64,4 +66,34 @@ export async function latestMailLink(to: string, timeoutMs = 10_000): Promise<st
     await new Promise((r) => setTimeout(r, 300));
   }
   throw new Error(`Keine Mail mit Link an ${to}`);
+}
+
+const lastTotpStep = new Map<string, number>();
+
+/**
+ * Meldet an. Bei MFA-Pflicht wird der zweite Faktor eingerichtet (erste Anmeldung)
+ * oder mit dem bekannten Geheimnis bestätigt. Gibt das Geheimnis zurück.
+ */
+export async function signIn(page: import("@playwright/test").Page, email: string, password: string, secret?: string | null) {
+  await page.goto("/login");
+  await page.getByLabel("E-Mail-Adresse").fill(email);
+  await page.getByLabel("Passwort").fill(password);
+  await page.getByRole("button", { name: "Anmelden" }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login") || url.pathname === "/login/mfa");
+  if (new URL(page.url()).pathname !== "/login/mfa") return null;
+  if (!secret) {
+    await page.getByText("Code kann nicht gescannt werden?").click();
+    secret = (await page.locator("details p.font-mono").innerText()).trim();
+  }
+  // Ein Code gilt nur einmal: notfalls auf das nächste 30-Sekunden-Fenster warten.
+  let step = Math.floor(Date.now() / 30_000);
+  if (lastTotpStep.get(secret) === step) {
+    await page.waitForTimeout((step + 1) * 30_000 - Date.now() + 500);
+    step += 1;
+  }
+  lastTotpStep.set(secret, step);
+  await page.getByLabel("Code aus der Authenticator-App").fill(totp(secret));
+  await page.getByRole("button", { name: "Bestätigen" }).click();
+  await page.waitForURL((url) => !url.pathname.startsWith("/login"));
+  return secret;
 }

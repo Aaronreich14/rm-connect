@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { PlannedBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PLANNED_PAGES } from "@/lib/navigation";
 
 // Ausdrückliche Kennzeichnung von Modulen, die noch nicht gebaut sind.
-export default async function PlannedModulePage({ params }: PageProps<"/in-vorbereitung/[modul]">) {
+async function Planned({ params }: { params: PageProps<"/in-vorbereitung/[modul]">["params"] }) {
   const { modul } = await params;
   const page = PLANNED_PAGES[modul];
   if (!page) notFound();
@@ -20,6 +21,14 @@ export default async function PlannedModulePage({ params }: PageProps<"/in-vorbe
         </p>
       </Card>
     </>
+  );
+}
+
+export default function PlannedModulePage({ params }: PageProps<"/in-vorbereitung/[modul]">) {
+  return (
+    <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-raised" />}>
+      <Planned params={params} />
+    </Suspense>
   );
 }
 

@@ -98,5 +98,5 @@ export async function setNewPassword(_prev: FormState, formData: FormData): Prom
     await supabase.auth.signOut();
     redirect("/login?fehler=gesperrt");
   }
-  redirect(await nextStepAfterPassword("/dashboard"));
+  redirect(await nextStepAfterPassword("/"));
 }

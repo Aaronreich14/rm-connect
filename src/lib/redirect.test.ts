@@ -6,9 +6,9 @@ describe("safeNext", () => {
     expect(safeNext("/verwaltung/benutzer")).toBe("/verwaltung/benutzer");
   });
   it("blockiert externe Ziele", () => {
-    expect(safeNext("https://example.com")).toBe("/dashboard");
-    expect(safeNext("//example.com")).toBe("/dashboard");
-    expect(safeNext("/\\example.com")).toBe("/dashboard");
-    expect(safeNext(null)).toBe("/dashboard");
+    expect(safeNext("https://example.com")).toBe("/");
+    expect(safeNext("//example.com")).toBe("/");
+    expect(safeNext("/\\example.com")).toBe("/");
+    expect(safeNext(null)).toBe("/");
   });
 });
