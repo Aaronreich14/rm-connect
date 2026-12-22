@@ -10,7 +10,7 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 
 | Bereich | Status |
 | --- | --- |
-| Datenbank: Kern, Rollen und Rechte, Audit, RLS | Implementiert, getestet (275 SQL-Prüfungen insgesamt) |
+| Datenbank: Kern, Rollen und Rechte, Audit, RLS | Implementiert, getestet (300 SQL-Prüfungen insgesamt) |
 | MFA-Pflicht für privilegierte Rollen (in der Datenbank erzwungen) | Implementiert, getestet |
 | Anmeldung, Passwort zurücksetzen, Einladung, TOTP-Einrichtung | Implementiert, getestet (E2E) |
 | Grundlayout Managementportal, Hell/Dunkel, Original-Logos | Implementiert |
@@ -40,6 +40,8 @@ Konzept (Phase 1, freigegeben am 22.10.2026): Claude Doc „R&M CONNECT – Phas
 | Personalakte: Dokumente je Person (Vertrag, Lohn, Bescheinigungen), „nur Personalabteilung“, Versionen, Archiv | Implementiert, getestet |
 | Offline-Stempeln: Warteschlange in der App und auf der Offline-Seite, Übertragung mit Prüfung (max. 72 h) | Implementiert, getestet |
 | Lohnexport je Bereich und Monat: Monatsübersicht und Bewegungsdaten nach Lohnarten (CSV, DATEV-Import), protokolliert | Implementiert, getestet |
+| Kunden mit Ansprechpartnern, Objekte (Objektakte, Hygienestufe, Zugang), Räume, Objektpersonal mit Einweisung | Implementiert, getestet |
+| Reichweite „zugeordnet“: Objektleitung und Objektpersonal; Kunden sehen nur eigene Objekte, kein Personal | Implementiert, getestet |
 
 Module, die noch nicht gebaut sind, erscheinen in der Navigation mit ihrer Phase
 und führen auf eine Seite, die das ausdrücklich sagt.
@@ -73,7 +75,7 @@ public/brand/original/     Original-Logos, byte-genau (Prüfsummentest)
 
 Beim gehosteten Supabase müssen unter *Project Settings › API › Exposed schemas*
 dieselben Schemas freigegeben sein wie in `supabase/config.toml` (`core, iam, hr,
-audit, doc, notify, tm, ab, pl`), sonst antwortet die API für diese Tabellen mit Fehlern.
+audit, doc, notify, tm, ab, pl, crm`), sonst antwortet die API für diese Tabellen mit Fehlern.
 
 ## Entwicklung
 
@@ -98,7 +100,7 @@ gibt die Werte für `.env.local` aus; Dateien liegen dann mit
 npm test                          # Unit-Tests (Rechte, Weiterleitungen, Logo-Prüfsummen)
 PGUSER=postgres npm run test:db   # Migrationen + 102 Berechtigungsprüfungen in frischer DB
 npm run typecheck && npm run lint && npm run build
-npx playwright test               # 34 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
+npx playwright test               # 36 End-to-End-Abläufe gegen echtes Supabase Auth + PostgREST
 ```
 
 `supabase/sql-tests/` prüft u. a.: Bereichstrennung, Team- und Eigenreichweite,
